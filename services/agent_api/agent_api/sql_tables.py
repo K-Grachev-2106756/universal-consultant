@@ -242,7 +242,7 @@ class SqlCatalog:
                 cursor = connection.execute(statement)
             except sqlite3.Error as exc:
                 raise CollectionError("Запрос не выполнен.") from exc
-            return [{key: row[key] for key in row} for row in cursor.fetchmany(MAX_ROWS)]
+            return [dict(row) for row in cursor.fetchmany(MAX_ROWS)]
         finally:
             connection.close()
 
