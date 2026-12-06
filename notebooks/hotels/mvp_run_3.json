@@ -1,0 +1,342 @@
+[
+  {
+    "id": 15,
+    "kind": "knowledge",
+    "question": "Какая вместимость номера в FOUR SEASONS?",
+    "answer": "Вместимость составляет 3 взрослых или 2 взрослых с ребенком.",
+    "response": "В отеле есть несколько вариантов номеров FOUR SEASONS с разной вместимостью:\n\n1. **Люкс «FOUR SEASONS EXECUTIVE»**:\n   - Вместимость: 3 взрослых или 2 взрослых с 2 детьми.\n   - Площадь: 125–136 кв. м.\n   - Вид: на тихий внутренний дворик отеля.\n\n2. **Люкс «FOUR SEASONS»**:\n   - Вместимость: 3 взрослых или 2 взрослых с ребёнком.\n   - Площадь: 63–85 кв. м.\n   - Вид: на город.\n\n3. **Люкс «FOUR SEASONS EXECUTIVE» с видом на Кремль**:\n   - Вместимость: 3 взрослых или 2 взрослых с 2 детьми.\n   - Площадь: 81–97 кв. м.\n   - Вид: на Кремль, Манежную площадь и Александровский сад.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "вместимость номера FOUR SEASONS"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 4,
+    "kind": "knowledge",
+    "question": "Какая площадь номеров категории ПРЕМЬЕР?",
+    "answer": "Площадь номеров категории ПРЕМЬЕР составляет от 40 до 71 кв.м.",
+    "response": "Площадь номеров категории «ПРЕМЬЕР» варьируется в зависимости от типа номера:\n\n- **Номер «ПРЕМЬЕР»**: от 40 до 71 кв. м.\n- **Номер «ГРАНД ПРЕМЬЕР»**: от 50 до 71 кв. м.\n- **Номер «ГРАНД ПРЕМЬЕР» с видом на Кремль**: от 44 до 54 кв. м.\n- **Люкс «ПРЕМЬЕР»**: от 166 до 198 кв. м.\n- **Люкс «ГРАНД ПРЕМЬЕР»**: 158 кв. м.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "площадь номеров ПРЕМЬЕР"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 36,
+    "kind": "knowledge",
+    "question": "Входит ли трансфер на Mercedes-Benz в стоимость бронирования люкса ПРЕЗИДЕНТСКИЙ?",
+    "answer": "Да, при бронировании люкса «Президентский» трансфер на автомобиле Mercedes-Benz S-Class или Mercedes-Maybach S-Class включен в стоимость проживания.",
+    "response": "Да, при бронировании люкса «Президентский» в стоимость проживания включён трансфер на автомобиле Mercedes-Benz S-Class или Mercedes-Maybach S-Class (в зависимости от доступности).\n\nПод услугой трансфера подразумевается встреча и проводы в аэропорту или на железнодорожном вокзале. Для трансфера предусмотрено до двух часов бесплатного ожидания с момента посадки рейса или прибытия поезда. По истечении этого времени взимается дополнительная плата.\n\nУслуга предоставляется по предварительному запросу и требует подтверждения со стороны отеля. Если вы бронируете номер менее чем за 24 часа до заезда, возможность предоставления трансфера не гарантируется и должна быть подтверждена дополнительно.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "трансфер в стоимость люкса ПРЕЗИДЕНТСКИЙ"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 32,
+    "kind": "knowledge",
+    "question": "Какая вместимость у люкса ГРАНД ПРЕМЬЕР?",
+    "answer": "4 взрослых или 2 взрослых с 2 детьми",
+    "response": "Люкс «ГРАНД ПРЕМЬЕР» вмещает 4 взрослых или 2 взрослых с 2 детьми.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "вместимость люкса ГРАНД ПРЕМЬЕР"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 29,
+    "kind": "knowledge",
+    "question": "Сколько человек может разместиться в люксе ПОСОЛЬСКИЙ с видом на Кремль?",
+    "answer": "4 взрослых или 2 взрослых с 2 детьми",
+    "response": "В люксе «ПОСОЛЬСКИЙ» с видом на Кремль могут разместиться 4 взрослых или 2 взрослых с 2 детьми.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "Сколько человек может разместиться в люксе ПОСОЛЬСКИЙ с видом на Кремль?"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 18,
+    "kind": "knowledge",
+    "question": "Какие цветовые гаммы используются в оформлении люксов FOUR SEASONS EXECUTIVE?",
+    "answer": "Люксы выполнены в двух разных цветовых гаммах — бордовой и синей.",
+    "response": "Люксы FOUR SEASONS EXECUTIVE выполнены в двух цветовых гаммах — бордовой и синей — с элементами декора из тёмного дерева.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "цветовая гамма оформление люксов FOUR SEASONS EXECUTIVE"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 14,
+    "kind": "knowledge",
+    "question": "Какие цветовые гаммы используются в интерьере номеров FOUR SEASONS?",
+    "answer": "Номера выполнены в двух цветовых гаммах: бордовой и синей.",
+    "response": "Интерьер номеров FOUR SEASONS выполнен в двух цветовых гаммах — бордовой и синей, с элементами декора из тёмного дерева.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "цветовая гамма интерьер номеров FOUR SEASONS"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 12,
+    "kind": "knowledge",
+    "question": "Есть ли в ванной комнате номеров ГРАНД ПРЕМЬЕР подогрев пола?",
+    "answer": "Да, пол с подогревом.",
+    "response": "Да, в ванной комнате номеров «ГРАНД ПРЕМЬЕР» есть подогрев пола.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "подогрев пола в ванной ГРАНД ПРЕМЬЕР"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 55,
+    "kind": "knowledge",
+    "question": "Какой минимальный срок проживания требуется для получения специальных условий в The Legend of Moscow?",
+    "answer": "Для получения специальных условий требуется размещение от 14 ночей.",
+    "response": "Для получения специальных условий в The Legend of Moscow минимальный срок проживания составляет 14 ночей. При таком длительном размещении отель предлагает специальные условия на проживание в номерах и люксах.\n\nЕсли вас интересуют другие специальные предложения, например, скидка 15% при размещении от 2 ночей или предложение «Больше впечатлений» (депозит на дополнительные расходы в ресторанах и спа при проживании от 2 ночей), то они также доступны.\n\nДля уточнения деталей и бронирования вы можете связаться с отелем напрямую по адресу res.moscow@thelegendofmoscow.com.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "минимальный срок проживания специальные условия The Legend of Moscow"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 3,
+    "kind": "knowledge",
+    "question": "Есть ли в номере ДЕЛЮКС кофемашина?",
+    "answer": "Да, в номере ДЕЛЮКС есть кофемашина Nespresso.",
+    "response": "Да, в номере «ДЕЛЮКС» есть кофемашина Nespresso.",
+    "calls": [
+      {
+        "name": "search_knowledge_3e56e034",
+        "arguments": {
+          "user_query": "кофемашина в номере ДЕЛЮКС"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 74,
+    "kind": "availability",
+    "question": "Можно ли забронировать Номер «ДЕЛЮКС» с 21 ноября 2026 года по 23 ноября 2026 года?",
+    "answer": "Да",
+    "response": "К сожалению, номер «ДЕЛЮКС» не доступен для заселения с 21 по 23 ноября 2026 года.",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%делюкс%' AND date IN (date('2026-11-21'), date('2026-11-22'), date('2026-11-23')) AND available = 1 GROUP BY room HAVING COUNT(*) = 3) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 78,
+    "kind": "availability",
+    "question": "Можно ли забронировать Номер «ПРЕМЬЕР» с 18 ноября 2026 года по 20 ноября 2026 года?",
+    "answer": "Нет",
+    "response": "К сожалению, номер «ПРЕМЬЕР» не доступен для заселения с 18 по 20 ноября 2026 года. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%премьер%' AND date IN (date('2026-11-18'), date('2026-11-19'), date('2026-11-20')) AND available = 1 GROUP BY room HAVING COUNT(*) = 3) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 86,
+    "kind": "availability",
+    "question": "Можно ли забронировать Номер «ГРАНД ПРЕМЬЕР» с видом на Кремль с 19 ноября 2026 года по 20 ноября 2026 года?",
+    "answer": "Да",
+    "response": "К сожалению, номер «ГРАНД ПРЕМЬЕР» с видом на Кремль не доступен для бронирования с 19 по 20 ноября 2026 года. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%гранд премьер%' AND date IN (date('2026-11-19'), date('2026-11-20')) AND available = 1 GROUP BY room HAVING COUNT(*) = 2) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 87,
+    "kind": "availability",
+    "question": "Свободен ли Номер «ГРАНД ПРЕМЬЕР» с видом на Кремль на 2 ночи с 28 ноября 2026 года?",
+    "answer": "Нет",
+    "response": "К сожалению, номер «ГРАНД ПРЕМЬЕР» с видом на Кремль не свободен с 28 по 29 ноября 2026 года. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%гранд премьер%' AND date IN (date(strftime('%Y', 'now') || '-11-28'), date(strftime('%Y', 'now') || '-11-29')) AND available = 1 GROUP BY room HAVING COUNT(*) = 2) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 105,
+    "kind": "availability",
+    "question": "Можно ли заехать в Люкс «ПРЕМЬЕР» 21 ноября 2026 года на 1 ночь?",
+    "answer": "Да",
+    "response": "К сожалению, Люкс «ПРЕМЬЕР» не будет доступен для заселения 21 ноября 2026 года.",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE\n  WHEN EXISTS (\n    SELECT room\n    FROM availability\n    WHERE lower(room) LIKE '%люкс премьер%'\n      AND date = date(strftime('%Y', '2026-11-21') || '-11-21')\n      AND available = 1\n  ) THEN 'true'\n  ELSE 'false'\nEND AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 111,
+    "kind": "availability",
+    "question": "Свободен ли Люкс «ПОСОЛЬСКИЙ» на 4 ночи с 16 ноября 2026 года?",
+    "answer": "Да",
+    "response": "К сожалению, Люкс «ПОСОЛЬСКИЙ» не свободен с 16 по 19 ноября 2026 года. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%люкс посольский%' AND date IN (date(strftime('%Y', 'now') || '-11-16'), date(strftime('%Y', 'now') || '-11-17'), date(strftime('%Y', 'now') || '-11-18'), date(strftime('%Y', 'now') || '-11-19')) AND available = 1 GROUP BY room HAVING COUNT(*) = 4) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 128,
+    "kind": "availability",
+    "question": "Можно ли заехать в Люкс «Королевский Юг» 19 ноября 2026 года на 3 ночи?",
+    "answer": "Нет",
+    "response": "К сожалению, Люкс «Королевский Юг» не будет доступен для заселения 19 ноября 2026 года на 3 ночи.",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE\n  WHEN EXISTS (\n    SELECT room\n    FROM availability\n    WHERE lower(room) LIKE '%люкс королевский юг%'\n      AND date IN (\n        date('2026-11-19'),\n        date('2026-11-20'),\n        date('2026-11-21')\n      )\n      AND available = 1\n    GROUP BY room\n    HAVING COUNT(*) = 3\n  ) THEN 'true'\n  ELSE 'false'\nEND AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 108,
+    "kind": "availability",
+    "question": "Можно ли заехать в Люкс «ПРЕМЬЕР» 17 ноября 2026 года на 3 ночи?",
+    "answer": "Нет",
+    "response": "К сожалению, Люкс «ПРЕМЬЕР» не доступен для заселения 17 ноября 2026 года на 3 ночи. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%люкс премьер%' AND date IN (date(strftime('%Y', 'now') || '-11-17'), date(strftime('%Y', 'now') || '-11-18'), date(strftime('%Y', 'now') || '-11-19')) AND available = 1 GROUP BY room HAVING COUNT(*) = 3) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 85,
+    "kind": "availability",
+    "question": "Можно ли заехать в Номер «ГРАНД ПРЕМЬЕР» с видом на Кремль 21 ноября 2026 года на 5 ночей?",
+    "answer": "Нет",
+    "response": "К сожалению, номер «ГРАНД ПРЕМЬЕР» с видом на Кремль не будет доступен с 21 ноября 2026 года на 5 ночей. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%гранд премьер%' AND date IN (date(strftime('%Y', 'now') || '-11-21'), date(strftime('%Y', 'now') || '-11-22'), date(strftime('%Y', 'now') || '-11-23'), date(strftime('%Y', 'now') || '-11-24'), date(strftime('%Y', 'now') || '-11-25')) AND available = 1 GROUP BY room HAVING COUNT(*) = 5) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  },
+  {
+    "id": 118,
+    "kind": "availability",
+    "question": "Можно ли забронировать Люкс «ПРЕЗИДЕНТСКИЙ» с 27 ноября 2026 года по 29 ноября 2026 года?",
+    "answer": "Нет",
+    "response": "К сожалению, Люкс «ПРЕЗИДЕНТСКИЙ» не доступен для заселения с 27 по 29 ноября 2026 года. Могу ли я помочь вам с чем-то ещё?",
+    "calls": [
+      {
+        "name": "query_table_availability",
+        "arguments": {
+          "sql": "SELECT CASE WHEN EXISTS (SELECT room FROM availability WHERE lower(room) LIKE '%люкс президентский%' AND date IN (date(strftime('%Y', 'now') || '-11-27'), date(strftime('%Y', 'now') || '-11-28'), date(strftime('%Y', 'now') || '-11-29')) AND available = 1 GROUP BY room HAVING COUNT(*) = 3) THEN 'true' ELSE 'false' END AS available"
+        }
+      }
+    ],
+    "flags": [],
+    "hallucination": false
+  }
+]
