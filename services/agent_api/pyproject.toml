@@ -1,0 +1,36 @@
+[project]
+name = "agent-api"
+version = "0.1.0"
+description = "Коллекции RAG: чанкование, Qdrant и загрузка документов."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "langchain-core>=0.3",
+    "langgraph>=0.2",
+    "httpx>=0.28",
+    "huggingface-hub>=0.26",
+    "pydantic>=2.14",
+    "python-multipart>=0.0.18",
+    "qdrant-client>=1.12",
+    "tokenizers>=0.21",
+    "uvicorn>=0.32",
+    "openpyxl>=3.1.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
