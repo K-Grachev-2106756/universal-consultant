@@ -31,7 +31,7 @@ eda = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "parsers"]
+src = ["src", "parsers", "services/yandex_gateway", "services/agent_api"]
 
 [tool.ruff.lint]
 select = [
@@ -48,9 +48,10 @@ select = [
 "notebooks/**" = ["RUF001", "RUF002"]
 "parsers/**" = ["RUF001"]
 "src/universal_consultant/**" = ["RUF001", "RUF002"]
+"services/**" = ["RUF001", "RUF002"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["universal_consultant"]
+known-first-party = ["universal_consultant", "agent_api", "yandex_gateway"]
 
 [tool.ruff.format]
 docstring-code-format = true
