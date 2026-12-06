@@ -65,6 +65,7 @@ it("adds a parameterless tool without a collection field", async () => {
 
   expect(api.addTool).not.toHaveBeenCalled()
   expect(screen.queryByLabelText("Коллекция")).not.toBeInTheDocument()
+  expect(screen.getByText(/У вызова нет аргументов/)).toBeInTheDocument()
   expect(screen.queryByRole("region", { name: "Параметры" })).not.toBeInTheDocument()
   expect(screen.getByLabelText("Описание")).toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Сохранить инструмент" }))

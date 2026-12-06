@@ -219,4 +219,19 @@ def test_a_parameterless_tool_can_carry_a_few_shot(tmp_path) -> None:
         examples=[ToolExample(question="спасибо, всё", arguments={})],
     )
     tool = build_tools([record], lambda _collection, _query, _limit=None: [])[0]
-    assert "Вопрос: спасибо, всё" in tool.description
+    assert "Примеры реплик, на которые нужно вызвать инструмент:" in tool.description
+    assert "- спасибо, всё" in tool.description
+    assert "Вызов:" not in tool.description
+
+    record.description = tool.description.replace(
+        "- спасибо, всё", "Вопрос: спасибо, всё\nВызов: "
+    ).replace("Примеры реплик, на которые нужно вызвать инструмент:", "Примеры:")
+    record.examples = [
+        ToolExample(question="Верните деньги", arguments={}),
+        ToolExample(question="Я вас всех засужу", arguments={}),
+    ]
+    refreshed = build_tools([record], lambda _collection, _query, _limit=None: [])[0]
+    assert "Вызов:" not in refreshed.description
+    assert refreshed.description.count("Примеры") == 1
+    assert "- Верните деньги" in refreshed.description
+    assert "- Я вас всех засужу" in refreshed.description

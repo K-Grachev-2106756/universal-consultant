@@ -544,7 +544,9 @@ function Examples({
         Примеры <span className="few-shots">few shots</span>
       </h3>
       <p className="muted">
-        few shots: вопрос пользователя и то, как модель должна вызвать инструмент.
+        {parameters.length === 0
+          ? "few shots: реплики клиента, на которые нужно вызвать инструмент. У вызова нет аргументов."
+          : "few shots: вопрос пользователя и то, как модель должна вызвать инструмент."}
       </p>
       {examples.map((item, index) => (
         <div key={index} className="example">

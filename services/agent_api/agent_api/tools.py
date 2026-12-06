@@ -1,5 +1,6 @@
 """Инструменты агента. Схема одна, обёртки две: OpenAI и нативный Yandex."""
 
+import re
 from collections.abc import Callable
 from typing import Any, Protocol, cast
 
@@ -291,27 +292,53 @@ def _presented(tool: StructuredTool, name: str, description: str) -> StructuredT
     return tool.model_copy(update=updates)
 
 
+_TRAILING_EXAMPLES = re.compile(
+    r"(?:\nПримеры реплик, на которые нужно вызвать инструмент:\n(?:- [^\n]+\n?)+"
+    r"|\nПримеры:\n(?:Вопрос:[^\n]*\nВызов:[^\n]*\n?)+)\Z"
+)
+
+
 def _with_examples(text: str, kind: str, examples: list[ToolExample]) -> str:
-    pending = [
-        item for item in examples if item.question.strip() and item.question.strip() not in text
-    ]
+    usable = [item for item in examples if item.question.strip()]
+    if _parameterless_examples(kind, usable):
+        body = _TRAILING_EXAMPLES.sub("", text.rstrip()).rstrip()
+        return body + "\n" + "\n".join(_example_lines(kind, usable))
+    pending = [item for item in usable if item.question.strip() not in text]
     if not pending:
         return text
     return text.rstrip() + "\n" + "\n".join(_example_lines(kind, pending))
 
 
+def _parameterless_examples(kind: str, examples: list[ToolExample]) -> bool:
+    if not examples or kind == "text2sql":
+        return False
+    return all(not _rendered_arguments(item) for item in examples)
+
+
 def _example_lines(kind: str, examples: list[ToolExample]) -> list[str]:
+    if kind == "text2sql":
+        lines = ["Примеры:"]
+        for item in examples:
+            lines.append(f"Вопрос: {item.question.strip()}")
+            lines.append(f"Запрос: {item.arguments.get('sql', '').strip()}")
+        return lines
+    if _parameterless_examples(kind, examples):
+        lines = ["Примеры реплик, на которые нужно вызвать инструмент:"]
+        for item in examples:
+            lines.append(f"- {item.question.strip()}")
+        return lines
     lines = ["Примеры:"]
     for item in examples:
         lines.append(f"Вопрос: {item.question.strip()}")
-        if kind == "text2sql":
-            lines.append(f"Запрос: {item.arguments.get('sql', '').strip()}")
-            continue
-        rendered = ", ".join(
-            f"{name}={value.strip()}" for name, value in item.arguments.items() if value.strip()
-        )
-        lines.append(f"Вызов: {rendered}")
+        rendered = _rendered_arguments(item)
+        lines.append(f"Вызов: {rendered}" if rendered else "Вызов: без аргументов")
     return lines
+
+
+def _rendered_arguments(item: ToolExample) -> str:
+    return ", ".join(
+        f"{name}={value.strip()}" for name, value in item.arguments.items() if str(value).strip()
+    )
 
 
 def envelopes(tool: StructuredTool) -> tuple[dict[str, Any], dict[str, Any]]:
