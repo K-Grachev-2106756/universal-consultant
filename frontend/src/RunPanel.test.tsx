@@ -12,6 +12,21 @@ function client(result: RunResult = { text: "ответ агента", flags: []
   }
 }
 
+it("shows the agent id and copies it", async () => {
+  const user = userEvent.setup()
+  const writeText = vi.fn(async () => undefined)
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  })
+  render(<RunPanel api={client()} agentId="hotel-agent" />)
+
+  expect(screen.getByText("hotel-agent")).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Скопировать" }))
+  expect(writeText).toHaveBeenCalledWith("hotel-agent")
+  expect(screen.getByRole("button", { name: "Скопировано" })).toBeInTheDocument()
+})
+
 it("sends a message and shows the reply", async () => {
   const user = userEvent.setup()
   const api = client()

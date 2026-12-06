@@ -79,6 +79,16 @@ class RequestRecord(BaseModel):
     values: dict[str, str | int] = Field(default_factory=dict)
 
 
+class ReasoningOptions(BaseModel):
+    mode: str = ""
+
+
+class GenerationSettings(BaseModel):
+    temperature: float = 0
+    max_tokens: int = 2000
+    reasoning_options: ReasoningOptions = Field(default_factory=ReasoningOptions)
+
+
 class AgentRecord(BaseModel):
     id: str
     name: str
@@ -87,6 +97,7 @@ class AgentRecord(BaseModel):
     system_prompt: str | None = None
     ivr_prompt: str | None = None
     state_fields: list[StateField] = Field(default_factory=list)
+    generation: GenerationSettings = Field(default_factory=GenerationSettings)
 
 
 class AgentSettings(BaseModel):
@@ -95,6 +106,7 @@ class AgentSettings(BaseModel):
     tools: list[ToolRecord] = Field(default_factory=list)
     system_prompt: str | None = None
     ivr_prompt: str | None = None
+    generation: GenerationSettings = Field(default_factory=GenerationSettings)
     agents: list[AgentRecord] = Field(default_factory=list)
     sql_bases: list[SqlBase] = Field(default_factory=list)
     state_fields: list[StateField] = Field(default_factory=list)
@@ -153,17 +165,33 @@ class SettingsStore:
 
     def create_agent(self, name: str) -> AgentRecord:
         self._adopt_legacy()
-        text = name.strip()
-        if not text:
-            raise CollectionError("Укажите имя агента.")
-        if len(text) > 80:
-            raise CollectionError("Имя агента слишком длинное.")
+        text = self._agent_name(name)
         if any(agent.name == text for agent in self._settings.agents):
             raise CollectionError("Агент с таким именем уже есть.")
         record = AgentRecord(id=uuid4().hex, name=text)
         self._settings.agents.append(record)
         self._write()
         return record
+
+    def rename_agent(self, agent_id: str, name: str) -> AgentRecord:
+        self._adopt_legacy()
+        text = self._agent_name(name)
+        target = next((agent for agent in self._settings.agents if agent.id == agent_id), None)
+        if target is None:
+            raise CollectionError("Агент не найден.")
+        if any(agent.id != agent_id and agent.name == text for agent in self._settings.agents):
+            raise CollectionError("Агент с таким именем уже есть.")
+        target.name = text
+        self._write()
+        return target
+
+    def _agent_name(self, name: str) -> str:
+        text = name.strip()
+        if not text:
+            raise CollectionError("Укажите имя агента.")
+        if len(text) > 80:
+            raise CollectionError("Имя агента слишком длинное.")
+        return text
 
     def delete_agent(self, agent_id: str) -> None:
         kept = [agent for agent in self._settings.agents if agent.id != agent_id]
@@ -211,6 +239,17 @@ class SettingsStore:
         self._scope(agent_id).system_prompt = text
         self._write()
         return text
+
+    def generation_of(self, agent_id: str | None = None) -> GenerationSettings:
+        return self._scope(agent_id).generation.model_copy()
+
+    def save_generation(
+        self, settings: GenerationSettings, agent_id: str | None = None
+    ) -> GenerationSettings:
+        cleaned = clean_generation(settings)
+        self._scope(agent_id).generation = cleaned
+        self._write()
+        return cleaned
 
     def list_tools(self, agent_id: str | None = None) -> list[ToolRecord]:
         return list(self._scope(agent_id).tools)
@@ -517,6 +556,7 @@ class SettingsStore:
                 system_prompt=legacy.system_prompt,
                 ivr_prompt=legacy.ivr_prompt,
                 state_fields=list(legacy.state_fields),
+                generation=legacy.generation.model_copy(),
             )
         )
         legacy.rag_collection = None
@@ -524,6 +564,7 @@ class SettingsStore:
         legacy.system_prompt = None
         legacy.ivr_prompt = None
         legacy.state_fields = []
+        legacy.generation = GenerationSettings()
         self._write()
 
     def _forget_collection(self, scope: AgentSettings | AgentRecord, name: str) -> None:
@@ -581,6 +622,40 @@ def _ensure_unique_name(tools: list[ToolRecord], record: ToolRecord) -> None:
             continue
         if effective_tool_name(item.kind, item.id, item.name) == wanted:
             raise CollectionError("Такое имя для модели уже есть.")
+
+
+REASONING_MODES = frozenset({"", "DISABLED", "ENABLED_HIDDEN"})
+
+
+def clean_generation(raw: GenerationSettings) -> GenerationSettings:
+    temperature = _bounded_number(raw.temperature, 0, 1, "Температура должна быть от 0 до 1.")
+    mode = raw.reasoning_options.mode.strip()
+    if mode not in REASONING_MODES:
+        raise CollectionError("reasoning_options.mode: DISABLED или ENABLED_HIDDEN.")
+    return GenerationSettings(
+        temperature=temperature,
+        max_tokens=_whole_number(
+            raw.max_tokens, 1, None, "max_tokens должен быть целым не меньше 1."
+        ),
+        reasoning_options=ReasoningOptions(mode=mode),
+    )
+
+
+def _bounded_number(value: object, low: float, high: float, message: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CollectionError(message)
+    number = float(value)
+    if number > high or number < low:
+        raise CollectionError(message)
+    return number
+
+
+def _whole_number(value: object, low: int, high: int | None, message: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise CollectionError(message)
+    if value < low or (high is not None and value > high):
+        raise CollectionError(message)
+    return value
 
 
 def resolved_top_k(value: int | None) -> int:

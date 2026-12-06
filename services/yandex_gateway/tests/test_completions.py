@@ -1,4 +1,5 @@
 import json
+import logging
 
 import httpx
 import pytest
@@ -17,6 +18,18 @@ def _final(text: str = "ответ", status: str = FINAL_STATUS) -> httpx.Respon
     )
 
 
+def test_completion_log_contains_the_question_and_the_answer(caplog) -> None:
+    caplog.set_level(logging.INFO, logger="yandex_gateway.client")
+    transport = RecordingTransport(_final())
+    client = _client(_settings(), transport)
+
+    client.complete([{"role": "user", "text": "вопрос"}])
+
+    assert "вопрос" in caplog.text
+    assert "ответ" in caplog.text
+    assert API_KEY not in caplog.text
+
+
 def test_default_uri_and_temperature_passthrough() -> None:
     transport = RecordingTransport(_final())
     client = _client(_settings(), transport)
@@ -33,6 +46,23 @@ def test_default_uri_and_temperature_passthrough() -> None:
     assert "responseFormat" not in body
     assert result.text == "ответ"
     assert result.model_version == "gpt-1"
+
+
+def test_reasoning_mode_is_sent_when_set() -> None:
+    transport = RecordingTransport(_final())
+    client = _client(_settings(), transport)
+
+    client.complete(
+        [{"role": "user", "text": "вопрос"}],
+        temperature=0,
+        reasoning_mode="ENABLED_HIDDEN",
+    )
+
+    body = json.loads(transport.requests[0].content)
+    assert body["completionOptions"]["reasoningOptions"] == {"mode": "ENABLED_HIDDEN"}
+
+    with pytest.raises(GatewayError, match="рассужден"):
+        client.complete([{"role": "user", "text": "вопрос"}], reasoning_mode="top_p")
 
 
 def test_temperature_is_sent_only_when_set() -> None:

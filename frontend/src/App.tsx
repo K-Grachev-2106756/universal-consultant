@@ -21,5 +21,7 @@ export function App() {
   if (!agent) {
     return <AgentHome onOpen={open} />
   }
-  return <FeatureScreen items={features} agentName={agent.name} onBack={close} />
+  return (
+    <FeatureScreen items={features} agentName={agent.name} agentId={agent.id} onBack={close} />
+  )
 }

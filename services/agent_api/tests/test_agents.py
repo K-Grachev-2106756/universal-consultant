@@ -58,6 +58,29 @@ def test_blank_and_duplicate_names_are_rejected(tmp_path) -> None:
     assert client.get("/agents").json() == [created.json()]
 
 
+def test_rename_agent_keeps_the_id(tmp_path) -> None:
+    client, _gateway, _service_obj = _client(tmp_path)
+    hotel = client.post("/agents", json={"name": "Отель"}).json()
+    client.post("/agents", json={"name": "Клиника"})
+
+    renamed = client.put(f"/agents/{hotel['id']}", json={"name": " Гостиница "})
+    same = client.put(f"/agents/{hotel['id']}", json={"name": "Гостиница"})
+    duplicate = client.put(f"/agents/{hotel['id']}", json={"name": "Клиника"})
+    missing = client.put("/agents/missing", json={"name": "Другой"})
+    blank = client.put(f"/agents/{hotel['id']}", json={"name": " "})
+
+    assert renamed.status_code == 200
+    assert renamed.json() == {"id": hotel["id"], "name": "Гостиница"}
+    assert same.status_code == 200
+    assert duplicate.status_code == 400
+    assert duplicate.json()["detail"] == "Агент с таким именем уже есть."
+    assert missing.status_code == 400
+    assert missing.json()["detail"] == "Агент не найден."
+    assert blank.status_code == 400
+    assert blank.json()["detail"] == "Укажите имя агента."
+    assert client.get("/agents").json()[0]["name"] == "Гостиница"
+
+
 def test_delete_agent_keeps_the_other_and_the_collections(tmp_path) -> None:
     client, _gateway, service = _client(tmp_path)
     service.create("hotel")

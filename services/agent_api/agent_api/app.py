@@ -6,13 +6,21 @@ from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from agent_api.access_log import configure_logging, install_access_log
 from agent_api.collections import CollectionInfo, CollectionService, DocumentHit, UploadOutcome
 from agent_api.errors import CollectionError, PromptError, RunError
 from agent_api.prompt import BUILTIN_IVR_PROMPT, revise_description, revise_prompts, save_prompt
 from agent_api.run import run_agent
 from agent_api.sql_tables import SqlCatalog
 from agent_api.state import StateField, normalize_fields
-from agent_api.store import RequestRecord, SqlExample, ToolExample, ToolRecord, clean_tool_examples
+from agent_api.store import (
+    GenerationSettings,
+    RequestRecord,
+    SqlExample,
+    ToolExample,
+    ToolRecord,
+    clean_tool_examples,
+)
 from agent_api.tools import default_description
 
 
@@ -162,6 +170,7 @@ class AgentSummary(BaseModel):
 
 def create_app(service: CollectionService) -> FastAPI:
     app = FastAPI(title="Agent API")
+    install_access_log(app)
     app.state.service = service
 
     @app.exception_handler(CollectionError)
@@ -217,6 +226,11 @@ def create_app(service: CollectionService) -> FastAPI:
         agent = service.store.create_agent(body.name)
         return AgentSummary(id=agent.id, name=agent.name)
 
+    @app.put("/agents/{agent_id}")
+    def rename_agent(agent_id: str, body: CreateAgent) -> AgentSummary:
+        agent = service.store.rename_agent(agent_id, body.name)
+        return AgentSummary(id=agent.id, name=agent.name)
+
     @app.delete("/agents/{agent_id}")
     def delete_agent(agent_id: str) -> dict[str, str]:
         service.store.delete_agent(agent_id)
@@ -251,6 +265,14 @@ def create_app(service: CollectionService) -> FastAPI:
         ivr = body.ivr if "ivr" in body.model_fields_set else BUILTIN_IVR_PROMPT
         revised_chat, revised_ivr = revise_prompts(service.gateway, chat, ivr, body.conditions)
         return {"chat": revised_chat, "ivr": revised_ivr, "prompt": revised_chat}
+
+    @app.get("/agent/generation")
+    def get_generation(request: Request) -> GenerationSettings:
+        return service.store.generation_of(_agent_id(request))
+
+    @app.put("/agent/generation")
+    def put_generation(body: GenerationSettings, request: Request) -> GenerationSettings:
+        return service.store.save_generation(body, _agent_id(request))
 
     @app.post("/agent/run")
     def run_turn(body: RunRequest, request: Request) -> dict[str, object]:
@@ -495,6 +517,9 @@ def _agent_id(request: Request) -> str | None:
 
 def _error(detail: str) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": detail})
+
+
+configure_logging()
 
 
 def create_production_app() -> FastAPI:

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 
+import { AgentId } from "./AgentId"
 import { agentsApi, type AgentSummary } from "./api"
 
 type AgentHomeProps = {
@@ -102,32 +103,92 @@ export function AgentHome({ onOpen }: AgentHomeProps) {
           ) : (
             <ul className="agent-list">
               {agents.map((agent) => (
-                <li key={agent.id} className="agent-row">
-                  <span>{agent.name}</span>
-                  <span className="agent-actions">
-                    <button
-                      type="button"
-                      aria-label={`Редактировать ${agent.name}`}
-                      onClick={() => onOpen(agent)}
-                    >
-                      Редактировать
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Удалить ${agent.name}`}
-                      onClick={() => void remove(agent)}
-                      disabled={removing === agent.id}
-                    >
-                      Удалить
-                    </button>
-                  </span>
-                </li>
+                <AgentRow
+                  key={agent.id}
+                  agent={agent}
+                  removing={removing === agent.id}
+                  onOpen={onOpen}
+                  onRemove={() => void remove(agent)}
+                  onRenamed={(saved) =>
+                    setAgents((items) => items.map((item) => (item.id === saved.id ? saved : item)))
+                  }
+                  onError={setError}
+                />
               ))}
             </ul>
           )}
         </section>
       </div>
     </main>
+  )
+}
+
+function AgentRow({
+  agent,
+  removing,
+  onOpen,
+  onRemove,
+  onRenamed,
+  onError,
+}: {
+  agent: AgentSummary
+  removing: boolean
+  onOpen: (agent: AgentSummary) => void
+  onRemove: () => void
+  onRenamed: (agent: AgentSummary) => void
+  onError: (message: string | null) => void
+}) {
+  const [name, setName] = useState(agent.name)
+  const [pending, setPending] = useState(false)
+  const text = name.trim()
+
+  async function save() {
+    if (pending || !text || text === agent.name) {
+      return
+    }
+    setPending(true)
+    onError(null)
+    try {
+      const saved = await agentsApi.rename(agent.id, text)
+      setName(saved.name)
+      onRenamed(saved)
+    } catch (reason) {
+      onError(message(reason))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <li className="agent-row">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void save()
+        }}
+      >
+        <label>
+          Название
+          <input
+            aria-label={`Название ${agent.name}`}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        <button type="submit" disabled={pending || !text || text === agent.name}>
+          Сохранить название
+        </button>
+      </form>
+      <AgentId id={agent.id} />
+      <span className="agent-actions">
+        <button type="button" aria-label={`Редактировать ${agent.name}`} onClick={() => onOpen(agent)}>
+          Редактировать
+        </button>
+        <button type="button" aria-label={`Удалить ${agent.name}`} onClick={onRemove} disabled={removing}>
+          Удалить
+        </button>
+      </span>
+    </li>
   )
 }
 

@@ -32,6 +32,9 @@ class GatewayChat(BaseChatModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
     gateway: Any
+    temperature: float = RUN_TEMPERATURE
+    max_tokens: int = RUN_MAX_TOKENS
+    reasoning_mode: str = ""
     bound_tools: list[Any] = Field(default_factory=list)
 
     @property
@@ -47,8 +50,9 @@ class GatewayChat(BaseChatModel):
             result = self.gateway.tool_complete(
                 payload,
                 [envelopes(tool)[1] for tool in self.bound_tools],
-                temperature=RUN_TEMPERATURE,
-                max_tokens=RUN_MAX_TOKENS,
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                reasoning_mode=self.reasoning_mode or None,
             )
             text = str(result["text"])
             tool_calls = [
@@ -63,8 +67,9 @@ class GatewayChat(BaseChatModel):
         else:
             text = self.gateway.complete(
                 payload,
-                temperature=RUN_TEMPERATURE,
-                max_tokens=RUN_MAX_TOKENS,
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                reasoning_mode=self.reasoning_mode or None,
             )
             tool_calls = []
         reply = AIMessage(content=text, tool_calls=tool_calls)
@@ -150,7 +155,16 @@ def run_agent(
         fields,
         save_request,
     )
-    outcome = build_graph(GatewayChat(gateway=service.gateway), tools).invoke(
+    generation = service.store.generation_of(agent_id)
+    outcome = build_graph(
+        GatewayChat(
+            gateway=service.gateway,
+            temperature=generation.temperature,
+            max_tokens=generation.max_tokens,
+            reasoning_mode=generation.reasoning_options.mode,
+        ),
+        tools,
+    ).invoke(
         {
             "messages": [SystemMessage(content=prompt), *history],
             "model_calls": 0,

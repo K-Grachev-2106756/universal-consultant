@@ -464,8 +464,37 @@ export const agentsApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
     }),
+  rename: (id: string, name: string) =>
+    request<AgentSummary>(`/agents/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    }),
   remove: (id: string) =>
     request<void>(`/agents/${encodeURIComponent(id)}`, { method: "DELETE" }),
+}
+
+export type ReasoningMode = "" | "DISABLED" | "ENABLED_HIDDEN"
+
+export type GenerationSettings = {
+  temperature: number
+  max_tokens: number
+  reasoning_options: { mode: ReasoningMode }
+}
+
+export type GenerationApi = {
+  getGeneration: () => Promise<GenerationSettings>
+  saveGeneration: (settings: GenerationSettings) => Promise<GenerationSettings>
+}
+
+export const generationApi: GenerationApi = {
+  getGeneration: () => request<GenerationSettings>("/agent/generation"),
+  saveGeneration: (settings) =>
+    request<GenerationSettings>("/agent/generation", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings),
+    }),
 }
 
 export const promptApi: PromptApi = {

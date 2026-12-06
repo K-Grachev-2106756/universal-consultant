@@ -17,6 +17,10 @@ beforeEach(() => {
         }
         return json({ id: "hotel", name: body.name.trim() })
       }
+      if (url.endsWith("/agents/clinic") && method === "PUT") {
+        const body = JSON.parse(String(init?.body)) as { name: string }
+        return json({ id: "clinic", name: body.name.trim() })
+      }
       if (url.endsWith("/agents")) {
         return json([{ id: "clinic", name: "Клиника" }])
       }
@@ -43,7 +47,8 @@ it("opens the agent list before the settings screen", async () => {
   expect(await screen.findByRole("heading", { name: "Агенты" })).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: "Новый агент" })).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: "Имеющиеся агенты" })).toBeInTheDocument()
-  expect(screen.getByText("Клиника")).toBeInTheDocument()
+  expect(screen.getByDisplayValue("Клиника")).toBeInTheDocument()
+  expect(screen.getByText("clinic")).toBeInTheDocument()
   expect(screen.queryByRole("heading", { name: "Настройка агента" })).not.toBeInTheDocument()
 })
 
@@ -101,7 +106,7 @@ it("removes an agent from the list", async () => {
 
   await user.click(screen.getByRole("button", { name: "Удалить Клиника" }))
 
-  expect(screen.queryByText("Клиника")).not.toBeInTheDocument()
+  expect(screen.queryByDisplayValue("Клиника")).not.toBeInTheDocument()
   expect(screen.getByText("Агентов пока нет.")).toBeInTheDocument()
   expect(fetch).toHaveBeenCalledWith(
     "/api/agents/clinic",
@@ -138,6 +143,39 @@ it("edits an existing agent and sends later requests with its id", async () => {
   const collectionCall = vi.mocked(fetch).mock.calls.find((call) => String(call[0]) === "/api/collections")
   const headers = new Headers(collectionCall?.[1]?.headers)
   expect(headers.get("X-Agent-Id")).toBe("clinic")
+})
+
+it("renames an agent and copies its id", async () => {
+  const user = userEvent.setup()
+  const writeText = vi.fn(async () => undefined)
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  })
+  render(<App />)
+
+  const field = await screen.findByLabelText("Название Клиника")
+  await user.clear(field)
+  await user.type(field, "Гостиница")
+  await user.click(screen.getByRole("button", { name: "Сохранить название" }))
+
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/agents/clinic",
+    expect.objectContaining({
+      method: "PUT",
+      body: JSON.stringify({ name: "Гостиница" }),
+    }),
+  )
+  expect(screen.getByLabelText("Название Гостиница")).toHaveValue("Гостиница")
+
+  await user.click(screen.getByRole("button", { name: "Скопировать" }))
+  expect(writeText).toHaveBeenCalledWith("clinic")
+  expect(screen.getByRole("button", { name: "Скопировано" })).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: "Редактировать Гостиница" }))
+  await user.click(await screen.findByRole("button", { name: "RUN" }))
+  expect(screen.getByText("clinic")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Скопировать" })).toBeInTheDocument()
 })
 
 function json(body: unknown, status = 200) {

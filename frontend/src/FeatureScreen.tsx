@@ -1,14 +1,16 @@
 import { useState } from "react"
 
 import type { Feature } from "./features"
+import { RunPanel } from "./RunPanel"
 
 type FeatureScreenProps = {
   items: Feature[]
   agentName?: string
+  agentId?: string
   onBack?: () => void
 }
 
-export function FeatureScreen({ items, agentName, onBack }: FeatureScreenProps) {
+export function FeatureScreen({ items, agentName, agentId, onBack }: FeatureScreenProps) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "")
   const active = items.find((item) => item.id === activeId) ?? items[0]
   const run = items.find((item) => item.id === "run")
@@ -42,7 +44,7 @@ export function FeatureScreen({ items, agentName, onBack }: FeatureScreenProps) 
         <section className="feature-panel">
           {run ? (
             <div hidden={active?.id !== "run"}>
-              <run.Panel />
+              <RunPanel agentId={agentId} />
             </div>
           ) : null}
           {active && active.id !== "run" ? <active.Panel /> : null}

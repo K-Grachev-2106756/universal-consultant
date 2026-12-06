@@ -4,6 +4,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from yandex_gateway.access_log import configure_logging, install_access_log
 from yandex_gateway.client import (
     PROVIDER_ORIGIN,
     CompletionResult,
@@ -29,6 +30,7 @@ class CompletionRequest(BaseModel):
     messages: list[MessageIn]
     temperature: float | None = None
     max_tokens: int | None = None
+    reasoning_mode: str | None = None
 
 
 class FunctionIn(BaseModel):
@@ -63,6 +65,7 @@ class ToolCompletionRequest(BaseModel):
     tools: list[ToolIn]
     temperature: float | None = None
     max_tokens: int | None = None
+    reasoning_mode: str | None = None
 
 
 def create_app(
@@ -73,6 +76,7 @@ def create_app(
     http = httpx.Client(base_url=PROVIDER_ORIGIN, timeout=60, transport=transport)
     yandex = YandexClient(resolved, http)
     app = FastAPI(title="Yandex gateway")
+    install_access_log(app)
     app.state.yandex = yandex
 
     @app.get("/health")
@@ -95,6 +99,7 @@ def create_app(
             messages,
             temperature=body.temperature,
             max_tokens=body.max_tokens,
+            reasoning_mode=body.reasoning_mode,
         )
 
     @app.post("/v1/tool-completions", response_model=ToolCompletionResult)
@@ -105,6 +110,7 @@ def create_app(
             [_tool(item) for item in body.tools],
             temperature=body.temperature,
             max_tokens=body.max_tokens,
+            reasoning_mode=body.reasoning_mode,
         )
 
     return app
@@ -132,4 +138,5 @@ def _call(func, *args, **kwargs):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+configure_logging()
 app = create_app()

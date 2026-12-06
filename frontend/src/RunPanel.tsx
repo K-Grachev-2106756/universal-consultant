@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { AgentId } from "./AgentId"
 import { runApi as defaultApi, type RunApi, type RunCall, type RunMessage } from "./api"
 
 type TranscriptItem =
@@ -13,9 +14,10 @@ const FLAG_LINES: Record<string, string> = {
 
 type RunPanelProps = {
   api?: RunApi
+  agentId?: string
 }
 
-export function RunPanel({ api = defaultApi }: RunPanelProps) {
+export function RunPanel({ api = defaultApi, agentId }: RunPanelProps) {
   const [items, setItems] = useState<TranscriptItem[]>([])
   const [flags, setFlags] = useState<string[]>([])
   const [channel, setChannel] = useState<"chat" | "ivr">("chat")
@@ -62,6 +64,7 @@ export function RunPanel({ api = defaultApi }: RunPanelProps) {
 
   return (
     <section className="card">
+      {agentId ? <AgentId id={agentId} /> : null}
       <ol className="transcript">
         {items.map((item, index) => (
           <li key={`${item.kind}-${index}`} className={item.kind === "call" ? "call" : item.kind}>

@@ -34,10 +34,16 @@ class FakeGateway:
         *,
         temperature: float,
         max_tokens: int,
+        reasoning_mode: str | None = None,
     ) -> str:
         self.kinds.append("completion")
         self.completions.append(
-            {"messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+            {
+                "messages": messages,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "reasoning_mode": reasoning_mode,
+            }
         )
         if self.fail_completion:
             raise PromptError("генерация отклонена")
@@ -50,6 +56,7 @@ class FakeGateway:
         *,
         temperature: float,
         max_tokens: int,
+        reasoning_mode: str | None = None,
     ) -> dict[str, object]:
         self.kinds.append("tool-completion")
         self.tool_completions.append(
@@ -58,6 +65,7 @@ class FakeGateway:
                 "tools": tools,
                 "temperature": temperature,
                 "max_tokens": max_tokens,
+                "reasoning_mode": reasoning_mode,
             }
         )
         if self.fail_completion:

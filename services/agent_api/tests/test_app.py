@@ -1,8 +1,24 @@
+import logging
+
 from fastapi.testclient import TestClient
 
 from agent_api.app import create_app
 from agent_api.prompt import BUILTIN_IVR_PROMPT, BUILTIN_PROMPT
 from tests.test_collections import _service
+
+
+def test_request_body_is_logged_and_health_is_not(tmp_path, caplog) -> None:
+    caplog.set_level(logging.INFO, logger="agent_api.access_log")
+    service, _gateway = _service(tmp_path)
+    client = TestClient(create_app(service))
+
+    assert client.get("/health").status_code == 200
+    created = client.post("/collections", json={"name": "hotel"})
+
+    assert created.status_code == 200
+    assert "/health" not in caplog.text
+    assert "POST /collections status=200" in caplog.text
+    assert "hotel" in caplog.text
 
 
 def test_http_collection_flow(tmp_path) -> None:

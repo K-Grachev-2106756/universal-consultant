@@ -2,7 +2,7 @@ import pytest
 
 from agent_api.errors import CollectionError, PromptError
 from agent_api.prompt import BUILTIN_PROMPT
-from agent_api.store import SettingsStore
+from agent_api.store import GenerationSettings, SettingsStore
 
 
 def test_settings_survive_a_new_store(tmp_path) -> None:
@@ -118,6 +118,30 @@ def test_old_settings_keep_the_builtin_prompt(tmp_path) -> None:
     assert [(tool.id, tool.kind) for tool in store.list_tools()] == [("abc", "end_dialog")]
     assert path.read_text(encoding="utf-8") == before
     assert "system_prompt" not in before
+
+
+def test_generation_is_saved_per_agent(tmp_path) -> None:
+    store = SettingsStore(tmp_path / "settings.json")
+    hotel = store.create_agent("Отель")
+    clinic = store.create_agent("Клиника")
+
+    saved = store.save_generation(
+        GenerationSettings(
+            temperature=0.4,
+            max_tokens=700,
+            reasoning_options={"mode": "ENABLED_HIDDEN"},
+        ),
+        hotel.id,
+    )
+
+    assert saved.temperature == 0.4
+    assert saved.max_tokens == 700
+    again = SettingsStore(tmp_path / "settings.json")
+    assert again.generation_of(hotel.id).reasoning_options.mode == "ENABLED_HIDDEN"
+    assert again.generation_of(clinic.id) == GenerationSettings()
+    with pytest.raises(CollectionError, match="Температура"):
+        store.save_generation(GenerationSettings(temperature=1.5), hotel.id)
+    assert store.generation_of(hotel.id).temperature == 0.4
 
 
 def test_confirmed_prompt_survives_a_new_store(tmp_path) -> None:

@@ -1,4 +1,5 @@
 import json
+import logging
 
 import httpx
 import pytest
@@ -110,6 +111,31 @@ def test_overlong_text_has_no_vector() -> None:
         client.embed("слишком длинный текст", "doc")
 
     assert "embedding" not in str(caught.value)
+
+
+def test_provider_log_keeps_the_text_and_hides_the_key(caplog) -> None:
+    caplog.set_level(logging.INFO, logger="yandex_gateway.client")
+    transport = RecordingTransport(_embedding_response())
+    client = _client(_settings(), transport)
+
+    client.embed("текст документа", "doc")
+
+    assert "текст документа" in caplog.text
+    assert "<256 floats>" in caplog.text
+    assert "0.1, 0.1" not in caplog.text
+    assert API_KEY not in caplog.text
+
+
+def test_auth_error_log_hides_the_key(caplog) -> None:
+    caplog.set_level(logging.INFO, logger="yandex_gateway.client")
+    transport = RecordingTransport(httpx.Response(401, json={"message": f"rejected {API_KEY}"}))
+    client = _client(_settings(), transport)
+
+    with pytest.raises(GatewayError):
+        client.embed("текст", "doc")
+
+    assert API_KEY not in caplog.text
+    assert "***" in caplog.text
 
 
 def test_dimension_mismatch_is_an_error() -> None:

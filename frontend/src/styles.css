@@ -361,10 +361,35 @@ h2 {
 }
 
 .agent-row {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4dccf;
+}
+
+.agent-row form {
   display: flex;
-  justify-content: space-between;
+  gap: 8px;
+  align-items: end;
+}
+
+.agent-row form label {
+  flex: 1;
+}
+
+.agent-id {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  margin: 0;
+  color: #6d6458;
+  font-size: 0.85rem;
+}
+
+.agent-id code {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
 }
 
 .agent-actions {

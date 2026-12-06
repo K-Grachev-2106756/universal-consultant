@@ -27,14 +27,11 @@ class HttpGateway:
         *,
         temperature: float,
         max_tokens: int,
+        reasoning_mode: str | None = None,
     ) -> str:
         response = self._http.post(
             f"{self._base}/v1/completions",
-            json={
-                "messages": messages,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-            },
+            json=_generation_body(messages, temperature, max_tokens, reasoning_mode),
         )
         self._raise_for_prompt(response)
         body = response.json()
@@ -50,14 +47,13 @@ class HttpGateway:
         *,
         temperature: float,
         max_tokens: int,
+        reasoning_mode: str | None = None,
     ) -> dict[str, object]:
         response = self._http.post(
             f"{self._base}/v1/tool-completions",
             json={
-                "messages": messages,
+                **_generation_body(messages, temperature, max_tokens, reasoning_mode),
                 "tools": tools,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
             },
         )
         self._raise_for_prompt(response)
@@ -99,3 +95,19 @@ class HttpGateway:
         if isinstance(body, dict) and isinstance(body.get("detail"), str):
             detail = body["detail"]
         raise PromptError(detail)
+
+
+def _generation_body(
+    messages: list[dict[str, object]],
+    temperature: float,
+    max_tokens: int,
+    reasoning_mode: str | None,
+) -> dict[str, object]:
+    body: dict[str, object] = {
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    if reasoning_mode:
+        body["reasoning_mode"] = reasoning_mode
+    return body

@@ -35,6 +35,40 @@ def test_confirmed_prompt_is_sent_and_settings_stay(tmp_path) -> None:
     assert service.store.prompt() == "роль отеля"
 
 
+def test_saved_generation_reaches_the_model(tmp_path) -> None:
+    client, gateway, _service_obj = _client(tmp_path)
+    saved = client.put(
+        "/agent/generation",
+        json={
+            "temperature": 0.2,
+            "max_tokens": 700,
+            "reasoning_options": {"mode": "DISABLED"},
+        },
+    )
+    assert saved.status_code == 200
+    assert saved.json()["temperature"] == 0.2
+    assert saved.json()["reasoning_options"] == {"mode": "DISABLED"}
+    assert client.get("/agent/generation").json()["max_tokens"] == 700
+    gateway.completion_text = "да"
+
+    response = client.post("/agent/run", json={"messages": [{"role": "user", "text": "привет"}]})
+
+    assert response.status_code == 200
+    assert gateway.completions[0]["temperature"] == 0.2
+    assert gateway.completions[0]["max_tokens"] == 700
+    assert gateway.completions[0]["reasoning_mode"] == "DISABLED"
+
+    rejected = client.put(
+        "/agent/generation",
+        json={
+            "temperature": 2,
+            "max_tokens": 2000,
+            "reasoning_options": {"mode": "DISABLED"},
+        },
+    )
+    assert rejected.status_code == 400
+
+
 def test_unconfirmed_prompt_is_builtin_and_not_written(tmp_path) -> None:
     client, gateway, _service_obj = _client(tmp_path)
     gateway.completion_text = "здравствуйте"

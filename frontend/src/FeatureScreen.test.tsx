@@ -33,12 +33,19 @@ it("shows the agent settings page with RAG, TOOLS, and PROMPT", async () => {
   render(<FeatureScreen items={features} />)
 
   expect(screen.getByRole("heading", { name: "Настройка агента" })).toBeInTheDocument()
-  expect(features.map((item) => item.id)).toEqual(["rag", "tools", "prompt", "run"])
-  expect(features.map((item) => item.title)).toEqual(["Базы знаний", "TOOLS", "PROMPT", "RUN"])
+  expect(features.map((item) => item.id)).toEqual(["rag", "tools", "prompt", "generation", "run"])
+  expect(features.map((item) => item.title)).toEqual([
+    "Базы знаний",
+    "TOOLS",
+    "PROMPT",
+    "Параметры генерации",
+    "RUN",
+  ])
   expect(navButtons().map((button) => button.textContent)).toEqual([
     "Базы знаний",
     "TOOLS",
     "PROMPT",
+    "Параметры генерации",
     "RUN",
   ])
   expect(screen.queryByText(/чат/i)).not.toBeInTheDocument()
@@ -58,6 +65,7 @@ it("returns from TOOLS to the RAG panel", async () => {
     "Базы знаний",
     "TOOLS",
     "PROMPT",
+    "Параметры генерации",
     "RUN",
   ])
 })
@@ -75,6 +83,7 @@ it("returns from PROMPT to the tools panel", async () => {
     "Базы знаний",
     "TOOLS",
     "PROMPT",
+    "Параметры генерации",
     "RUN",
   ])
 })
@@ -96,6 +105,7 @@ it("returns from RUN to the prompt and keeps the transcript", async () => {
     "Базы знаний",
     "TOOLS",
     "PROMPT",
+    "Параметры генерации",
     "RUN",
   ])
 
@@ -119,6 +129,7 @@ it("adds another feature without removing RAG", () => {
     "Базы знаний",
     "TOOLS",
     "PROMPT",
+    "Параметры генерации",
     "RUN",
     "Черновик",
   ])

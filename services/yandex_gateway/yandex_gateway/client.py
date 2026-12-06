@@ -1,4 +1,4 @@
-"""REST-клиент TextEmbedding и Completion. Журнал не пишет заголовок авторизации."""
+"""REST-клиент TextEmbedding и Completion. Журнал пишет тело запроса и ответа, без ключа."""
 
 import json
 import logging
@@ -10,12 +10,14 @@ import httpx
 from yandex_gateway.config import Settings
 
 logger = logging.getLogger(__name__)
+_LOG_LIMIT = 32000
 
 PROVIDER_ORIGIN = "https://ai.api.cloud.yandex.net"
 EMBEDDING_PATH = "/foundationModels/v1/textEmbedding"
 COMPLETION_PATH = "/foundationModels/v1/completion"
 FINAL_STATUS = "ALTERNATIVE_STATUS_FINAL"
 ROLES = frozenset({"system", "user", "assistant"})
+REASONING_MODES = frozenset({"DISABLED", "ENABLED_HIDDEN"})
 EMBEDDING_KINDS = {
     "doc": "text-search-doc",
     "query": "text-search-query",
@@ -96,17 +98,13 @@ class YandexClient:
         *,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        reasoning_mode: str | None = None,
     ) -> CompletionResult:
-        self._validate_completion(messages, temperature, max_tokens)
+        self._validate_completion(messages, temperature, max_tokens, reasoning_mode)
         self._require_credentials()
-        options: dict[str, object] = {"stream": False}
-        if temperature is not None:
-            options["temperature"] = temperature
-        if max_tokens is not None:
-            options["maxTokens"] = str(max_tokens)
         body = {
             "modelUri": self._settings.completion_uri(),
-            "completionOptions": options,
+            "completionOptions": _completion_options(temperature, max_tokens, reasoning_mode),
             "messages": [{"role": item["role"], "text": item["text"]} for item in messages],
         }
         payload = _completion_payload(self._post(COMPLETION_PATH, body))
@@ -132,17 +130,15 @@ class YandexClient:
         *,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        reasoning_mode: str | None = None,
     ) -> ToolCompletionResult:
-        provider_messages = self._validate_tool_completion(messages, tools, temperature, max_tokens)
+        provider_messages = self._validate_tool_completion(
+            messages, tools, temperature, max_tokens, reasoning_mode
+        )
         self._require_credentials()
-        options: dict[str, object] = {"stream": False}
-        if temperature is not None:
-            options["temperature"] = temperature
-        if max_tokens is not None:
-            options["maxTokens"] = str(max_tokens)
         body = {
             "modelUri": self._settings.completion_uri(),
-            "completionOptions": options,
+            "completionOptions": _completion_options(temperature, max_tokens, reasoning_mode),
             "messages": provider_messages,
             "tools": tools,
         }
@@ -175,16 +171,12 @@ class YandexClient:
         tools: list[dict[str, Any]],
         temperature: float | None,
         max_tokens: int | None,
+        reasoning_mode: str | None,
     ) -> list[dict[str, Any]]:
         _validate_tools(tools)
         if not messages:
             raise GatewayError("Нужно хотя бы одно сообщение.")
-        if temperature is not None and not 0 <= temperature <= 1:
-            raise GatewayError("Температура должна быть от 0 до 1.")
-        if max_tokens is not None and (
-            isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1
-        ):
-            raise GatewayError("Предел ответа должен быть целым больше нуля.")
+        _validate_sampling(temperature, max_tokens, reasoning_mode)
         return [_provider_message(item) for item in messages]
 
     def _validate_completion(
@@ -192,6 +184,7 @@ class YandexClient:
         messages: list[dict[str, str]],
         temperature: float | None,
         max_tokens: int | None,
+        reasoning_mode: str | None,
     ) -> None:
         if not messages:
             raise GatewayError("Нужно хотя бы одно сообщение.")
@@ -200,12 +193,7 @@ class YandexClient:
                 raise GatewayError("Неизвестная роль сообщения.")
             if not str(item.get("text", "")).strip():
                 raise GatewayError("Текст сообщения пустой.")
-        if temperature is not None and not 0 <= temperature <= 1:
-            raise GatewayError("Температура должна быть от 0 до 1.")
-        if max_tokens is not None and (
-            isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1
-        ):
-            raise GatewayError("Предел ответа должен быть целым больше нуля.")
+        _validate_sampling(temperature, max_tokens, reasoning_mode)
 
     def _require_credentials(self) -> None:
         if not self._settings.folder_id or not (self._settings.api_key or self._settings.iam_token):
@@ -216,18 +204,36 @@ class YandexClient:
             "Authorization": self._authorization(),
             "x-folder-id": self._settings.folder_id,
         }
+        logger.info(
+            "yandex request %s body=%s",
+            path,
+            self._for_log(json.dumps(body, ensure_ascii=False)),
+        )
         try:
             response = self._http.post(path, json=body, headers=headers)
         except httpx.HTTPError as exc:
-            logger.info("yandex %s transport error", path)
+            logger.info("yandex response %s transport error %s", path, type(exc).__name__)
             raise GatewayError("Yandex AI Studio недоступен.") from exc
-        logger.info("yandex %s status=%s", path, response.status_code)
+        logger.info(
+            "yandex response %s status=%s body=%s",
+            path,
+            response.status_code,
+            self._for_log(_response_body(path, response)),
+        )
         if response.status_code >= 400:
             raise GatewayError(self._public_failure(response))
         payload = response.json()
         if not isinstance(payload, dict):
             raise GatewayError("Yandex AI Studio вернул неожиданный ответ.")
         return payload
+
+    def _for_log(self, text: str) -> str:
+        for secret in (self._settings.api_key, self._settings.iam_token):
+            if secret:
+                text = text.replace(secret, "***")
+        if len(text) <= _LOG_LIMIT:
+            return text
+        return f"{text[:_LOG_LIMIT]}... <truncated {len(text)} chars>"
 
     def _authorization(self) -> str:
         if self._settings.api_key:
@@ -242,6 +248,45 @@ class YandexClient:
         return f"Yandex AI Studio вернул ошибку {response.status_code}."
 
 
+def _completion_options(
+    temperature: float | None,
+    max_tokens: int | None,
+    reasoning_mode: str | None,
+) -> dict[str, object]:
+    options: dict[str, object] = {"stream": False}
+    if temperature is not None:
+        options["temperature"] = temperature
+    if max_tokens is not None:
+        options["maxTokens"] = str(max_tokens)
+    mode = _checked_reasoning_mode(reasoning_mode)
+    if mode:
+        options["reasoningOptions"] = {"mode": mode}
+    return options
+
+
+def _checked_reasoning_mode(value: str | None) -> str | None:
+    mode = value.strip() if isinstance(value, str) else ""
+    if not mode:
+        return None
+    if mode not in REASONING_MODES:
+        raise GatewayError("Режим рассуждений: DISABLED или ENABLED_HIDDEN.")
+    return mode
+
+
+def _validate_sampling(
+    temperature: float | None,
+    max_tokens: int | None,
+    reasoning_mode: str | None,
+) -> None:
+    if temperature is not None and not 0 <= temperature <= 1:
+        raise GatewayError("Температура должна быть от 0 до 1.")
+    if max_tokens is not None and (
+        isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1
+    ):
+        raise GatewayError("Предел ответа должен быть целым больше нуля.")
+    _checked_reasoning_mode(reasoning_mode)
+
+
 def _completion_payload(payload: dict[str, object]) -> dict[str, object]:
     if isinstance(payload.get("alternatives"), list):
         return payload
@@ -253,6 +298,20 @@ def _completion_payload(payload: dict[str, object]) -> dict[str, object]:
 
 def _is_final(status: object) -> bool:
     return status == FINAL_STATUS or status in {3, "3"}
+
+
+def _response_body(path: str, response: httpx.Response) -> str:
+    if path != EMBEDDING_PATH or response.status_code >= 400:
+        return _body_text(response)
+    try:
+        payload = response.json()
+    except ValueError:
+        return _body_text(response)
+    embedding = payload.get("embedding") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict) or not isinstance(embedding, list):
+        return _body_text(response)
+    shown = {**payload, "embedding": f"<{len(embedding)} floats>"}
+    return json.dumps(shown, ensure_ascii=False)
 
 
 def _body_text(response: httpx.Response) -> str:
