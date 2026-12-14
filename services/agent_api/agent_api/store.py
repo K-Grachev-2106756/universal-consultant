@@ -56,37 +56,83 @@ class SqlBase(BaseModel):
 
 
 class ToolExample(BaseModel):
-    question: str
-    arguments: dict[str, str] = Field(default_factory=dict)
+    question: str = Field(description="Реплика гостя, на которой показан этот вызов.")
+    arguments: dict[str, str] = Field(
+        default_factory=dict,
+        description=(
+            "Аргументы примера. У поиска ключ user_query, у SQL — sql, "
+            "у заявки — ключи её полей. У завершения и оператора аргументов нет."
+        ),
+    )
 
 
 class ToolRecord(BaseModel):
-    id: str
-    kind: str
-    collection: str | None = None
-    sql_base: str | None = None
-    table: str | None = None
-    name: str = ""
-    description: str = ""
-    top_k: int | None = None
-    examples: list[ToolExample] = Field(default_factory=list)
-    fields: list[StateField] = Field(default_factory=list)
+    id: str = Field(description="Идентификатор инструмента внутри агента.")
+    kind: str = Field(
+        description=(
+            "Вид: end_dialog, call_operator, knowledge_search, text2sql или create_request."
+        )
+    )
+    collection: str | None = Field(
+        default=None,
+        description="Коллекция базы знаний. Заполнена у knowledge_search.",
+    )
+    sql_base: str | None = Field(default=None, description="Имя SQL-базы. Заполнено у text2sql.")
+    table: str | None = Field(default=None, description="Имя таблицы внутри SQL-базы.")
+    name: str = Field(
+        default="",
+        description=(
+            "Имя функции, которое видит модель. Пустое имя заменяется на вид и короткий id: "
+            "search_knowledge_…, query_table_…, create_request_…, end_dialog, call_operator."
+        ),
+    )
+    description: str = Field(
+        default="",
+        description=(
+            "Текст, который модель читает перед вызовом. Пустая строка — встроенныйтекст вида."
+        ),
+    )
+    top_k: int | None = Field(
+        default=None,
+        description="Сколько документов вернуть поиску. Пусто — 5, допустимо 1–50.",
+    )
+    examples: list[ToolExample] = Field(
+        default_factory=list,
+        description="Примеры вызова, они дописываются в описание инструмента.",
+    )
+    fields: list[StateField] = Field(
+        default_factory=list,
+        description="Поля заявки у create_request. Пустой список берёт поля состояния агента.",
+    )
 
 
 class RequestRecord(BaseModel):
-    id: str
-    agent_id: str | None = None
-    values: dict[str, str | int] = Field(default_factory=dict)
+    id: str = Field(description="Идентификатор сохранённой заявки.")
+    agent_id: str | None = Field(default=None, description="Агент, который оформил заявку.")
+    values: dict[str, str | int] = Field(
+        default_factory=dict,
+        description="Собранные поля. Ключи совпадают с key полей заявки.",
+    )
 
 
 class ReasoningOptions(BaseModel):
-    mode: str = ""
+    mode: str = Field(
+        default="",
+        description="Пусто, DISABLED или ENABLED_HIDDEN. Так Yandex включает скрытые рассуждения.",
+    )
 
 
 class GenerationSettings(BaseModel):
-    temperature: float = 0
-    max_tokens: int = 2000
-    reasoning_options: ReasoningOptions = Field(default_factory=ReasoningOptions)
+    temperature: float = Field(
+        default=0, description=("Температура генерации от 0 до 1. На замере стоит 0.")
+    )
+    max_tokens: int = Field(
+        default=2000, description=("Предел длины ответа модели, целое не меньше 1.")
+    )
+    reasoning_options: ReasoningOptions = Field(
+        default_factory=ReasoningOptions,
+        description="Режим рассуждений модели.",
+    )
 
 
 class AgentRecord(BaseModel):

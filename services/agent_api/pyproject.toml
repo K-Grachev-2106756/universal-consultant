@@ -32,5 +32,8 @@ package = true
 [tool.hatch.build.targets.wheel]
 packages = ["agent_api"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"agent_api/static" = "agent_api/static"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

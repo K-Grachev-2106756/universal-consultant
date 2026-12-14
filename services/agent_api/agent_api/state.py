@@ -26,12 +26,20 @@ _MAX_TEXT = 300
 
 
 class StateField(BaseModel):
-    key: str
-    label: str
-    type: str
-    required: bool = False
-    description: str = ""
-    options: list[str] = Field(default_factory=list)
+    key: str = Field(description="Латинский ключ. Модель передаёт его как имя аргумента заявки.")
+    label: str = Field(description="Подпись поля для человека.")
+    type: str = Field(
+        description=("string, date (ГГГГ-ММ-ДД), time (ЧЧ:ММ), phone, integer или enum.")
+    )
+    required: bool = Field(
+        default=False,
+        description="Пока обязательное поле пустое, инструмент заявки её не сохраняет.",
+    )
+    description: str = Field(default="", description="Подсказка модели, откуда брать значение.")
+    options: list[str] = Field(
+        default_factory=list,
+        description="Допустимые значения. Нужны только при type=enum.",
+    )
 
 
 def normalize_fields(items: list[StateField]) -> list[StateField]:
