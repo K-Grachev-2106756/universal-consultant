@@ -417,6 +417,7 @@ export type RunMessage = {
 export type RunCall = {
   name: string
   arguments: Record<string, unknown>
+  result?: unknown
 }
 
 export type RunResult = {

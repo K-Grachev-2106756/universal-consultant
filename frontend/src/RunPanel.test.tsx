@@ -162,6 +162,122 @@ it("shows a tool call and does not send it back", async () => {
   )
 })
 
+it("keeps the dialog open when a request is saved", async () => {
+  const user = userEvent.setup()
+  const api = client({ text: "заявка готова", flags: ["request"] })
+  render(<RunPanel api={api} />)
+
+  await user.type(screen.getByLabelText("Сообщение"), "Анна")
+  await user.click(screen.getByRole("button", { name: "Отправить" }))
+
+  expect(await screen.findByText("заявка создана")).toBeInTheDocument()
+  expect(screen.getByText("заявка готова")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Отправить" })).toBeEnabled()
+  expect(screen.getByLabelText("Сообщение")).toBeEnabled()
+
+  await user.type(screen.getByLabelText("Сообщение"), "спасибо")
+  await user.click(screen.getByRole("button", { name: "Отправить" }))
+
+  expect(api.run).toHaveBeenLastCalledWith(
+    [
+      { role: "user", text: "Анна" },
+      { role: "assistant", text: "заявка готова" },
+      { role: "user", text: "спасибо" },
+    ],
+    "chat",
+  )
+})
+
+it("exports the system prompt, functions, calls and generation settings", async () => {
+  const user = userEvent.setup()
+  const files: string[] = []
+  const nativeBlob = Blob
+  vi.spyOn(globalThis, "Blob").mockImplementation(function (bits?: BlobPart[], options?: BlobPropertyBag) {
+    files.push(String(bits?.[0] ?? ""))
+    return new nativeBlob(bits, options)
+  })
+  URL.createObjectURL = () => "blob:dialog"
+  URL.revokeObjectURL = () => undefined
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined)
+  const api = client({
+    text: "заявка готова",
+    flags: ["request"],
+    calls: [
+      {
+        name: "create_request_ab12",
+        arguments: { full_name: "Анна" },
+        result: { ok: true, request_id: "req1" },
+      },
+    ],
+  })
+  render(
+    <RunPanel
+      api={api}
+      loadSnapshot={async () => ({
+        prompt: { chat: "роль чата", ivr: "роль отеля" },
+        tools: [
+          {
+            name: "create_request_ab12",
+            description: "Сохраняет заявку",
+            parameters: { type: "object" },
+          },
+        ],
+        generation: { temperature: 0, max_tokens: 2000, reasoning_options: { mode: "" } },
+      })}
+    />,
+  )
+
+  expect(screen.getByRole("button", { name: "Экспорт диалога" })).toBeDisabled()
+  await user.click(screen.getByRole("button", { name: "ivr" }))
+  await user.type(screen.getByLabelText("Сообщение"), "Анна")
+  await user.click(screen.getByRole("button", { name: "Отправить" }))
+  expect(await screen.findByText("заявка готова")).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: "Экспорт диалога" }))
+
+  expect(files).toHaveLength(1)
+  expect(JSON.parse(files[0])).toEqual([
+    {
+      completionOptions: { stream: false, temperature: 0, maxTokens: "2000" },
+      messages: [
+        { role: "system", text: "роль отеля" },
+        { role: "user", text: "Анна" },
+        {
+          role: "assistant",
+          toolCallList: {
+            toolCalls: [
+              { functionCall: { name: "create_request_ab12", arguments: { full_name: "Анна" } } },
+            ],
+          },
+        },
+        {
+          role: "user",
+          toolResultList: {
+            toolResults: [
+              {
+                functionResult: {
+                  name: "create_request_ab12",
+                  content: "{\"ok\":true,\"request_id\":\"req1\"}",
+                },
+              },
+            ],
+          },
+        },
+        { role: "assistant", text: "заявка готова" },
+      ],
+      tools: [
+        {
+          function: {
+            name: "create_request_ab12",
+            description: "Сохраняет заявку",
+            parameters: { type: "object" },
+          },
+        },
+      ],
+    },
+  ])
+})
+
 it("shows the operator handoff line", async () => {
   const user = userEvent.setup()
   const api = client({ text: "передаю", flags: ["operator"] })
