@@ -266,7 +266,9 @@ export function RagPanel({ api = defaultApi, sql = defaultSql }: RagPanelProps) 
               onChange={(event) => setOverlap(Number(event.target.value))}
             />
           </label>
-          <button type="submit">Создать коллекцию</button>
+          <button type="submit" className="primary">
+            Создать коллекцию
+          </button>
         </form>
 
         <form className="card" aria-label="Обновление коллекции" onSubmit={(event) => event.preventDefault()}>
@@ -340,7 +342,7 @@ export function RagPanel({ api = defaultApi, sql = defaultSql }: RagPanelProps) 
               </li>
             ))}
           </ul>
-          <button type="button" disabled={!working || !dirty} onClick={() => void onUpdate()}>
+          <button type="button" className="primary" disabled={!working || !dirty} onClick={() => void onUpdate()}>
             Обновить коллекцию
           </button>
         </form>
@@ -376,7 +378,7 @@ export function RagPanel({ api = defaultApi, sql = defaultSql }: RagPanelProps) 
               onChange={(event) => setTopK(Number(event.target.value))}
             />
           </label>
-          <button type="submit" disabled={!working}>
+          <button type="submit" className="primary" disabled={!working}>
             Искать
           </button>
           <ul className="hits" aria-label="Найденные документы">

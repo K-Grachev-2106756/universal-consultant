@@ -352,12 +352,12 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
           ) : (
             tools.map((tool) => (
               <li key={tool.id} className="tool-row">
-                <span>{title(tool, kinds)}</span>
+                <span className="tool-title">{title(tool, kinds)}</span>
                 <span className="tool-actions">
                   <button type="button" onClick={() => configure(tool)}>
                     Настроить
                   </button>
-                  <button type="button" onClick={() => void remove(tool.id)}>
+                  <button type="button" className="danger" onClick={() => void remove(tool.id)}>
                     Удалить
                   </button>
                 </span>
@@ -365,7 +365,7 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
             ))
           )}
         </ul>
-        <button type="button" onClick={startAdd}>
+        <button type="button" className="primary" onClick={startAdd}>
           Добавить инструмент
         </button>
         {open ? (
@@ -414,7 +414,7 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
               />
             ) : null}
             {selected && hasParameters(selected, parameters) ? (
-              <section aria-label="Параметры">
+              <section className="parameters-block" aria-label="Параметры">
                 <h3>Параметры</h3>
                 {selected.field?.control === "collection" ? (
                   <label>
@@ -466,7 +466,6 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
                 ) : null}
                 {selected.id === "create_request" ? (
                   <FieldEditor
-                    fields={fields}
                     fieldKey={fieldKey}
                     fieldLabel={fieldLabel}
                     fieldType={fieldType}
@@ -480,12 +479,17 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
                     onDescription={setFieldDescription}
                     onOptions={setFieldOptions}
                     onAdd={addField}
-                    onRemove={(key) =>
-                      setFields((current) => current.filter((field) => field.key !== key))
-                    }
                   />
                 ) : null}
-                <Parameters parameters={parameters} />
+                <Parameters
+                  parameters={parameters}
+                  onRemove={
+                    selected.id === "create_request"
+                      ? (name) => setFields((current) => current.filter((field) => field.key !== name))
+                      : undefined
+                  }
+                  empty={selected.id === "create_request" ? "Полей пока нет." : undefined}
+                />
               </section>
             ) : null}
             {selected ? (
@@ -499,7 +503,7 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
               />
             ) : null}
             {selected ? (
-              <button type="button" onClick={() => void confirm()} disabled={pending}>
+              <button type="button" className="primary" onClick={() => void confirm()} disabled={pending}>
                 Сохранить инструмент
               </button>
             ) : null}
@@ -510,14 +514,30 @@ export function ToolsPanel({ api = defaultApi, kinds = toolKinds }: ToolsPanelPr
   )
 }
 
-function Parameters({ parameters }: { parameters: CallParameter[] }) {
-  if (parameters.length === 0) {
+function Parameters({
+  parameters,
+  onRemove,
+  empty,
+}: {
+  parameters: CallParameter[]
+  onRemove?: (name: string) => void
+  empty?: string
+}) {
+  if (parameters.length === 0 && !empty) {
     return null
   }
   return (
     <ul className="parameters">
+      {parameters.length === 0 ? <li className="empty">{empty}</li> : null}
       {parameters.map((item) => (
-        <li key={item.name}>{`${item.name} — ${item.type}. ${item.description}`}</li>
+        <li key={item.name}>
+          <span>{`${item.name} — ${item.type}. ${item.description}`}</span>
+          {onRemove ? (
+            <button type="button" className="danger" onClick={() => onRemove(item.name)}>
+              Удалить
+            </button>
+          ) : null}
+        </li>
       ))}
     </ul>
   )
@@ -591,6 +611,7 @@ function Examples({
             ) : null}
             <button
               type="button"
+              className="danger"
               onClick={() => onChange(examples.filter((_, exampleIndex) => exampleIndex !== index))}
             >
               {`Удалить ${index + 1}`}
@@ -606,7 +627,6 @@ function Examples({
 }
 
 function FieldEditor({
-  fields,
   fieldKey,
   fieldLabel,
   fieldType,
@@ -620,9 +640,7 @@ function FieldEditor({
   onDescription,
   onOptions,
   onAdd,
-  onRemove,
 }: {
-  fields: StateField[]
   fieldKey: string
   fieldLabel: string
   fieldType: StateFieldType
@@ -636,66 +654,55 @@ function FieldEditor({
   onDescription: (value: string) => void
   onOptions: (value: string) => void
   onAdd: () => void
-  onRemove: (key: string) => void
 }) {
   return (
-    <div>
+    <div className="field-editor">
       <p className="muted">
         Эти поля агент собирает у гостя. Обязательные становятся обязательными аргументами вызова.
       </p>
-      <ul className="state-fields">
-        {fields.length === 0 ? (
-          <li className="empty">Полей пока нет.</li>
-        ) : (
-          fields.map((field) => (
-            <li key={field.key}>
-              <span>{fieldTitle(field)}</span>
-              <button type="button" onClick={() => onRemove(field.key)}>
-                Удалить
-              </button>
-            </li>
-          ))
-        )}
-      </ul>
-      <label>
-        Ключ
-        <input value={fieldKey} onChange={(event) => onKey(event.target.value)} />
-      </label>
-      <label>
-        Подпись
-        <input value={fieldLabel} onChange={(event) => onLabel(event.target.value)} />
-      </label>
-      <label>
-        Тип
-        <select value={fieldType} onChange={(event) => onType(event.target.value as StateFieldType)}>
-          {FIELD_TYPES.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={fieldRequired}
-          onChange={(event) => onRequired(event.target.checked)}
-        />
-        Обязательное
-      </label>
-      <label>
-        Подсказка
-        <input value={fieldDescription} onChange={(event) => onDescription(event.target.value)} />
-      </label>
-      {fieldType === "enum" ? (
+      <div className="field-draft">
         <label>
-          Варианты
-          <textarea value={fieldOptions} onChange={(event) => onOptions(event.target.value)} />
+          Ключ
+          <input value={fieldKey} onChange={(event) => onKey(event.target.value)} />
         </label>
-      ) : null}
-      <button type="button" onClick={onAdd}>
-        Добавить поле
-      </button>
+        <label>
+          Подпись
+          <input value={fieldLabel} onChange={(event) => onLabel(event.target.value)} />
+        </label>
+        <label>
+          Тип
+          <select value={fieldType} onChange={(event) => onType(event.target.value as StateFieldType)}>
+            {FIELD_TYPES.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Подсказка
+          <input value={fieldDescription} onChange={(event) => onDescription(event.target.value)} />
+        </label>
+        {fieldType === "enum" ? (
+          <label>
+            Варианты
+            <textarea value={fieldOptions} onChange={(event) => onOptions(event.target.value)} />
+          </label>
+        ) : null}
+      </div>
+      <div className="field-actions">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={fieldRequired}
+            onChange={(event) => onRequired(event.target.checked)}
+          />
+          Обязательное
+        </label>
+        <button type="button" onClick={onAdd}>
+          Добавить поле
+        </button>
+      </div>
     </div>
   )
 }
@@ -808,7 +815,7 @@ function callParameters(kind: string, fields: StateField[]): CallParameter[] {
       .map((field) => ({
         name: field.key,
         type: FIELD_TYPES.find((item) => item.id === field.type)?.label ?? field.type,
-        description: field.description || field.label,
+        description: `${field.description || field.label}, ${field.required ? "обязательно" : "необязательно"}`,
       }))
   }
   return CALL_PARAMETERS[kind] ?? []
@@ -829,12 +836,6 @@ function title(tool: AgentTool, kinds: ToolKind[]): string {
     return `${label}: ${tool.sql_base}.${tool.table}`
   }
   return tool.collection ? `${label}: ${tool.collection}` : label
-}
-
-function fieldTitle(field: StateField): string {
-  const kind = FIELD_TYPES.find((item) => item.id === field.type)?.label ?? field.type
-  const mark = field.required ? "обязательно" : "необязательно"
-  return `${field.key} — ${field.label}, ${kind}, ${mark}`
 }
 
 function splitOptions(value: string): string[] {

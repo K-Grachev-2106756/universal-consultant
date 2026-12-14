@@ -18,17 +18,18 @@ export function FeatureScreen({ items, agentName, agentId, onBack }: FeatureScre
   return (
     <main className="screen">
       <header className="screen-header">
-        <p className="eyebrow">Универсальный консультант</p>
         {onBack ? (
-          <button type="button" onClick={onBack}>
+          <button type="button" className="back" onClick={onBack}>
             К списку агентов
           </button>
         ) : null}
+        <p className="eyebrow">Универсальный консультант</p>
         <h1>Настройка агента</h1>
         {agentName ? <p className="agent-name">{agentName}</p> : null}
       </header>
       <div className="screen-body">
         <nav className="feature-list" aria-label="Фичи">
+          <p className="nav-caption">Разделы</p>
           {items.map((item) => (
             <button
               key={item.id}

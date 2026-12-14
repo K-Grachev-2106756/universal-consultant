@@ -73,6 +73,7 @@ export function AgentHome({ onOpen }: AgentHomeProps) {
       <header className="screen-header">
         <p className="eyebrow">Универсальный консультант</p>
         <h1>Агенты</h1>
+        <p className="lede">Один агент на всех заказчиков. Данные подключаются отдельно.</p>
       </header>
       {error ? (
         <p className="alert" role="alert">
@@ -92,14 +93,14 @@ export function AgentHome({ onOpen }: AgentHomeProps) {
             Имя
             <input value={name} onChange={(event) => setName(event.target.value)} />
           </label>
-          <button type="submit" disabled={pending}>
+          <button type="submit" className="primary" disabled={pending}>
             Создать
           </button>
         </form>
         <section className="card">
           <h2>Имеющиеся агенты</h2>
           {loaded && agents.length === 0 ? (
-            <p>Агентов пока нет.</p>
+            <p className="muted">Агентов пока нет.</p>
           ) : (
             <ul className="agent-list">
               {agents.map((agent) => (
@@ -181,10 +182,21 @@ function AgentRow({
       </form>
       <AgentId id={agent.id} />
       <span className="agent-actions">
-        <button type="button" aria-label={`Редактировать ${agent.name}`} onClick={() => onOpen(agent)}>
+        <button
+          type="button"
+          className="primary"
+          aria-label={`Редактировать ${agent.name}`}
+          onClick={() => onOpen(agent)}
+        >
           Редактировать
         </button>
-        <button type="button" aria-label={`Удалить ${agent.name}`} onClick={onRemove} disabled={removing}>
+        <button
+          type="button"
+          className="danger"
+          aria-label={`Удалить ${agent.name}`}
+          onClick={onRemove}
+          disabled={removing}
+        >
           Удалить
         </button>
       </span>

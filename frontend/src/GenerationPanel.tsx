@@ -111,7 +111,7 @@ export function GenerationPanel({ api = defaultApi }: GenerationPanelProps) {
         </p>
       ) : null}
       {notice ? <p className="notice">{notice}</p> : null}
-      <button type="button" onClick={() => void confirm()} disabled={pending}>
+      <button type="button" className="primary" onClick={() => void confirm()} disabled={pending}>
         Сохранить
       </button>
     </section>

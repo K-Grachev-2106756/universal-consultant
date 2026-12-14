@@ -128,7 +128,7 @@ export function PromptPanel({ api = defaultApi }: PromptPanelProps) {
         </p>
       ) : null}
       {notice ? <p className="notice">{notice}</p> : null}
-      <button type="button" onClick={() => void confirm()} disabled={pending}>
+      <button type="button" className="primary" onClick={() => void confirm()} disabled={pending}>
         Подтвердить
       </button>
     </section>
