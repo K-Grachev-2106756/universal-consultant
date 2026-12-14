@@ -100,6 +100,7 @@ def test_request_tool_requires_only_marked_fields(tmp_path) -> None:
         "ok": True,
         "request_id": "req1",
         "values": {"full_name": "Анна", "phone": "+79990000000", "guests": 2, "room": "люкс"},
+        "flag": "request",
     }
     assert saved == [done["values"]]
 
@@ -146,6 +147,7 @@ def test_run_keeps_a_partial_request_and_stores_a_complete_one(tmp_path) -> None
     assert partial.status_code == 200
     assert partial.json()["text"] == "какой телефон?"
     assert partial.json()["flags"] == []
+    assert partial.json()["calls"][0]["result"]["missing"] == ["phone"]
     assert service.store.list_requests() == []
     observed = gateway.tool_completions[1]["messages"][-1]["tool_results"][0]["content"]
     assert json.loads(observed)["missing"] == ["phone"]
@@ -178,6 +180,9 @@ def test_run_keeps_a_partial_request_and_stores_a_complete_one(tmp_path) -> None
 
     assert done.status_code == 200
     assert done.json()["text"] == "заявка готова"
+    assert done.json()["flags"] == ["request"]
+    assert done.json()["calls"][0]["result"]["ok"] is True
+    assert done.json()["calls"][0]["result"]["flag"] == "request"
     stored = service.store.list_requests()
     assert stored[0].values == {"full_name": "Анна", "phone": "+79990000000"}
     assert client.get("/agent/requests").json()["requests"][0]["id"] == stored[0].id

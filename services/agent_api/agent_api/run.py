@@ -20,6 +20,8 @@ from agent_api.tools import build_tools, envelopes
 MAX_MODEL_CALLS = 8
 RUN_TEMPERATURE = 0
 RUN_MAX_TOKENS = 2000
+STOP_FLAGS = frozenset({"ended", "operator"})
+RECORDED_FLAGS = STOP_FLAGS | {"request"}
 
 
 class RunState(MessagesState):
@@ -97,7 +99,7 @@ def build_graph(model: GatewayChat, tools: list[BaseTool]):
                 raise RunError("Неизвестный инструмент.")
             result = tool.invoke(call["args"])
             flag = result.get("flag") if isinstance(result, dict) else None
-            if flag in {"ended", "operator"}:
+            if flag in RECORDED_FLAGS:
                 flags.append(flag)
             messages.append(
                 ToolMessage(
@@ -115,7 +117,7 @@ def build_graph(model: GatewayChat, tools: list[BaseTool]):
         return END
 
     def after_tools(state: RunState) -> Literal["model", "__end__"]:
-        if state.get("flags"):
+        if any(flag in STOP_FLAGS for flag in state.get("flags") or []):
             return END
         return "model"
 
@@ -175,7 +177,7 @@ def run_agent(
     text = _assistant_text(outcome["messages"]).strip()
     flags = list(outcome.get("flags") or [])
     calls = _calls(outcome["messages"])
-    if not text and not flags:
+    if not text and not any(flag in STOP_FLAGS for flag in flags):
         raise RunError("Модель вернула пустой ответ.")
     return {"text": text, "flags": flags, "calls": calls}
 
@@ -227,13 +229,24 @@ def _gateway_message(message: BaseMessage) -> dict[str, object]:
 
 
 def _calls(messages: list[BaseMessage]) -> list[dict[str, object]]:
+    results = [_decode(_plain(message)) for message in messages if isinstance(message, ToolMessage)]
     found: list[dict[str, object]] = []
+    index = 0
     for message in messages:
         if not isinstance(message, AIMessage):
             continue
         for call in message.tool_calls:
-            found.append({"name": call["name"], "arguments": call["args"]})
+            result = results[index] if index < len(results) else None
+            index += 1
+            found.append({"name": call["name"], "arguments": call["args"], "result": result})
     return found
+
+
+def _decode(content: str) -> object:
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        return content
 
 
 def _assistant_text(messages: list[BaseMessage]) -> str:

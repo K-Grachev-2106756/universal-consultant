@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from agent_api.app import create_app
 from agent_api.prompt import BUILTIN_IVR_PROMPT, BUILTIN_PROMPT
+from agent_api.sql_tables import SqlCatalog
 from tests.test_collections import _service
 
 
@@ -16,6 +17,12 @@ def _reply(text: str, calls: list[dict[str, object]] | None = None) -> dict[str,
     return {"text": text, "tool_calls": calls or []}
 
 
+def _public(response) -> dict[str, object]:
+    body = response.json()
+    assert set(body) == {"text", "flags", "calls"}
+    return {"text": body["text"], "flags": body["flags"], "calls": body["calls"]}
+
+
 def test_confirmed_prompt_is_sent_and_settings_stay(tmp_path) -> None:
     client, gateway, service = _client(tmp_path)
     client.post("/agent/prompt", json={"prompt": "  роль отеля  "})
@@ -25,7 +32,7 @@ def test_confirmed_prompt_is_sent_and_settings_stay(tmp_path) -> None:
     response = client.post("/agent/run", json={"messages": [{"role": "user", "text": "привет"}]})
 
     assert response.status_code == 200
-    assert response.json() == {"text": "здравствуйте", "flags": [], "calls": []}
+    assert _public(response) == {"text": "здравствуйте", "flags": [], "calls": []}
     assert gateway.completions[0]["messages"][0] == {"role": "system", "text": "роль отеля"}
     assert gateway.completions[0]["temperature"] == 0
     assert gateway.completions[0]["max_tokens"] == 2000
@@ -116,7 +123,7 @@ def test_only_saved_tools_and_prior_replies_are_sent(tmp_path) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json() == {"text": "есть ответ", "flags": [], "calls": []}
+    assert _public(response) == {"text": "есть ответ", "flags": [], "calls": []}
     call = gateway.tool_completions[0]
     assert [item["role"] for item in call["messages"]] == ["system", "user", "assistant", "user"]
     assert call["messages"][0]["text"] == BUILTIN_PROMPT
@@ -152,16 +159,47 @@ def test_search_answer_hides_the_tool_trace(tmp_path) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        "text": "есть номер",
-        "flags": [],
-        "calls": [{"name": name, "arguments": {"user_query": "номер"}}],
-    }
-    assert "тихий номер" not in response.text
-    assert name not in response.json()["text"]
+    body = response.json()
+    assert body["text"] == "есть номер"
+    assert body["flags"] == []
+    assert body["calls"][0]["name"] == name
+    assert body["calls"][0]["arguments"] == {"user_query": "номер"}
+    assert "тихий номер" in json.dumps(body["calls"][0]["result"], ensure_ascii=False)
+    assert "тихий номер" not in body["text"]
+    assert name not in body["text"]
     assert len(gateway.tool_completions) == 2
     observed = gateway.tool_completions[1]["messages"][-1]["tool_results"][0]["content"]
     assert "тихий номер" in observed
+
+
+def test_bad_sql_returns_the_trace_and_the_model_tries_again(tmp_path) -> None:
+    client, gateway, service = _client(tmp_path)
+    catalog = SqlCatalog(service.store)
+    catalog.create("prices", [("rooms.csv", b"name,price\nquiet,10\n")], ",")
+    catalog.save_column("prices", "rooms", "name", "TEXT", "название")
+    catalog.save_column("prices", "rooms", "price", "INTEGER", "цена")
+    record = service.store.add_tool("text2sql", sql_base="prices", table="rooms")
+    name = f"query_table_{record.id[:8]}"
+    broken = "SELECT price FROM rooms WHERE name = date(strftime('%Y', 'now') || '-11-11\")"
+    gateway.tool_replies = [
+        _reply("", [{"name": name, "arguments": {"sql": broken}}]),
+        _reply("уточните дату"),
+    ]
+
+    response = client.post(
+        "/agent/run", json={"messages": [{"role": "user", "text": "свободен номер?"}]}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["text"] == "уточните дату"
+    assert body["calls"][0]["name"] == name
+    assert body["calls"][0]["result"]["error"] == "Запрос неверный."
+    assert "OperationalError" in body["calls"][0]["result"]["trace"]
+    assert len(gateway.tool_completions) == 2
+    observed = gateway.tool_completions[1]["messages"][-1]["tool_results"][0]["content"]
+    assert "Запрос неверный." in observed
+    assert "OperationalError" in observed
 
 
 def test_blank_search_fails_before_embedding(tmp_path) -> None:
@@ -191,10 +229,10 @@ def test_end_dialog_stops_before_another_model_call(tmp_path) -> None:
     response = client.post("/agent/run", json={"messages": [{"role": "user", "text": "пока"}]})
 
     assert response.status_code == 200
-    assert response.json() == {
+    assert _public(response) == {
         "text": "до встречи",
         "flags": ["ended"],
-        "calls": [{"name": "end_dialog", "arguments": {}}],
+        "calls": [{"name": "end_dialog", "arguments": {}, "result": {"flag": "ended"}}],
     }
     assert len(gateway.tool_completions) == 1
 
@@ -209,10 +247,10 @@ def test_call_operator_without_text_is_success(tmp_path) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json() == {
+    assert _public(response) == {
         "text": "",
         "flags": ["operator"],
-        "calls": [{"name": "call_operator", "arguments": {}}],
+        "calls": [{"name": "call_operator", "arguments": {}, "result": {"flag": "operator"}}],
     }
 
 
@@ -242,13 +280,16 @@ def test_search_and_flag_in_one_step_do_not_call_the_model_again(tmp_path) -> No
     response = client.post("/agent/run", json={"messages": [{"role": "user", "text": "номер"}]})
 
     assert response.status_code == 200
-    assert response.json() == {
-        "text": "",
-        "flags": ["ended"],
-        "calls": [
-            {"name": name, "arguments": {"user_query": "номер"}},
-            {"name": "end_dialog", "arguments": {}},
-        ],
+    body = response.json()
+    assert body["text"] == ""
+    assert body["flags"] == ["ended"]
+    assert body["calls"][0]["name"] == name
+    assert body["calls"][0]["arguments"] == {"user_query": "номер"}
+    assert "тихий номер" in json.dumps(body["calls"][0]["result"], ensure_ascii=False)
+    assert body["calls"][1] == {
+        "name": "end_dialog",
+        "arguments": {},
+        "result": {"flag": "ended"},
     }
     assert len(gateway.tool_completions) == 1
     assert "query" in gateway.kinds
