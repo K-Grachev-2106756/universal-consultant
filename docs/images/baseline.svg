@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 820" width="760" height="820" role="img">
+  <title>Бейзлайн: поиск по каталогу без заявки и без календаря</title>
+  <desc>Агент ищет по каталогу. Если факта нет или гость просит бронь, диалог уходит оператору: запроса к таблице и инструмента заявки нет.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#1c1c1c"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", "Segoe UI", sans-serif; fill: #1c1c1c; }
+    .box { stroke: #1c1c1c; stroke-width: 1.4; }
+    .title { font-size: 14px; font-weight: 700; }
+    .line { font-size: 12px; }
+    .edge { stroke: #1c1c1c; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+    .hint { font-size: 12px; }
+  </style>
+  <rect width="760" height="820" fill="#ffffff"/>
+
+  <rect class="box" x="40" y="20" width="280" height="56" rx="8" fill="#f3eee4"/>
+  <text class="title" x="180" y="44" text-anchor="middle">Данные отеля или клиники</text>
+  <text class="line" x="180" y="62" text-anchor="middle">Каталог. Календарь агент не читает</text>
+
+  <rect class="box" x="40" y="100" width="280" height="44" rx="8" fill="#f3eee4"/>
+  <text class="title" x="180" y="128" text-anchor="middle">Индекс каталога</text>
+
+  <rect class="box" x="40" y="168" width="280" height="44" rx="8" fill="#f7f4ee"/>
+  <text class="title" x="180" y="196" text-anchor="middle">Реплика клиента, текст</text>
+
+  <rect class="box" x="40" y="236" width="280" height="60" rx="8" fill="#e7eef6"/>
+  <text class="title" x="180" y="260" text-anchor="middle">Агент бейзлайна</text>
+  <text class="line" x="180" y="280" text-anchor="middle">831a3d1c61d948cd847339437498933b</text>
+
+  <rect class="box" x="40" y="320" width="280" height="52" rx="8" fill="#e7eef6"/>
+  <text class="title" x="180" y="342" text-anchor="middle">search_knowledge</text>
+  <text class="line" x="180" y="360" text-anchor="middle">Фрагменты каталога, top-k 3–5</text>
+
+  <polygon points="180,396 310,446 180,496 50,446" fill="#ffffff" stroke="#1c1c1c" stroke-width="1.4"/>
+  <text class="title" x="180" y="442" text-anchor="middle">Факт есть</text>
+  <text class="title" x="180" y="460" text-anchor="middle">в каталоге?</text>
+
+  <rect class="box" x="400" y="414" width="320" height="64" rx="8" fill="#f6e4e1"/>
+  <text class="title" x="560" y="440" text-anchor="middle">call_operator</text>
+  <text class="line" x="560" y="460" text-anchor="middle">Факта нет. Диалог у оператора</text>
+
+  <polygon points="180,540 310,590 180,640 50,590" fill="#ffffff" stroke="#1c1c1c" stroke-width="1.4"/>
+  <text class="title" x="180" y="586" text-anchor="middle">Просит бронь</text>
+  <text class="title" x="180" y="604" text-anchor="middle">или запись?</text>
+
+  <rect class="box" x="400" y="558" width="320" height="64" rx="8" fill="#f6e4e1"/>
+  <text class="title" x="560" y="584" text-anchor="middle">call_operator</text>
+  <text class="line" x="560" y="604" text-anchor="middle">Инструмента заявки нет</text>
+
+  <rect class="box" x="40" y="684" width="280" height="64" rx="8" fill="#f7f4ee"/>
+  <text class="title" x="180" y="710" text-anchor="middle">Ответ из каталога</text>
+  <text class="line" x="180" y="730" text-anchor="middle">end_dialog</text>
+
+  <path class="edge" d="M180 76 V100"/>
+  <path class="edge" d="M180 144 V168"/>
+  <path class="edge" d="M180 212 V236"/>
+  <path class="edge" d="M180 296 V320"/>
+  <path class="edge" d="M180 372 V396"/>
+  <path class="edge" d="M310 446 H400"/>
+  <path class="edge" d="M180 496 V540"/>
+  <path class="edge" d="M310 590 H400"/>
+  <path class="edge" d="M180 640 V684"/>
+
+  <text class="hint" x="326" y="434">нет</text>
+  <text class="hint" x="192" y="524">да</text>
+  <text class="hint" x="326" y="578">да</text>
+  <text class="hint" x="192" y="668">нет, вопрос закрыт</text>
+</svg>

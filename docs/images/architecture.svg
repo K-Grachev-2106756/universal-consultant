@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640" role="img">
+  <title>Архитектура Universal Consultant</title>
+  <desc>Браузер и ноутбук ходят в API агента. API читает Qdrant и том настроек и вызывает шлюз Yandex. Шлюз ходит в Yandex AI Studio. STT и TTS в эту итерацию не входят.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#1c1c1c"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", "Segoe UI", sans-serif; fill: #1c1c1c; }
+    .box { stroke: #1c1c1c; stroke-width: 1.4; }
+    .title { font-size: 15px; font-weight: 700; }
+    .line { font-size: 12px; }
+    .edge { stroke: #1c1c1c; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+    .hint { font-size: 12px; }
+  </style>
+  <rect width="1040" height="640" fill="#ffffff"/>
+
+  <rect class="box" x="36" y="28" width="250" height="78" rx="8" fill="#f7f4ee"/>
+  <text class="title" x="161" y="52" text-anchor="middle">Гость или оператор</text>
+  <text class="line" x="161" y="72" text-anchor="middle">Чат, страница настройки</text>
+  <text class="line" x="161" y="90" text-anchor="middle">Браузер открывает только frontend</text>
+
+  <rect class="box" x="36" y="156" width="250" height="92" rx="8" fill="#f7f4ee"/>
+  <text class="title" x="161" y="180" text-anchor="middle">Frontend</text>
+  <text class="line" x="161" y="200" text-anchor="middle">nginx, порт 5173</text>
+  <text class="line" x="161" y="218" text-anchor="middle">Страница настройки и пробный диалог</text>
+  <text class="line" x="161" y="236" text-anchor="middle">Прокси /api на API агента</text>
+
+  <rect class="box" x="36" y="308" width="250" height="108" rx="8" fill="#e7eef6"/>
+  <text class="title" x="161" y="332" text-anchor="middle">API агента</text>
+  <text class="line" x="161" y="352" text-anchor="middle">порт 8080, один процесс uvicorn</text>
+  <text class="line" x="161" y="370" text-anchor="middle">Ход диалога, инструменты, промпт</text>
+  <text class="line" x="161" y="388" text-anchor="middle">Заголовок X-Agent-Id выбирает агента</text>
+  <text class="line" x="161" y="406" text-anchor="middle">POST /agent/run</text>
+
+  <rect class="box" x="36" y="476" width="250" height="92" rx="8" fill="#f3eee4"/>
+  <text class="title" x="161" y="500" text-anchor="middle">Том agent_settings</text>
+  <text class="line" x="161" y="520" text-anchor="middle">settings.json и файлы sqlite</text>
+  <text class="line" x="161" y="538" text-anchor="middle">Агенты, заявки, SQL-таблицы</text>
+  <text class="line" x="161" y="556" text-anchor="middle">Диск пилота, не отдельный сервис</text>
+
+  <rect class="box" x="390" y="156" width="270" height="108" rx="8" fill="#f3eee4"/>
+  <text class="title" x="525" y="180" text-anchor="middle">Qdrant 1.13</text>
+  <text class="line" x="525" y="200" text-anchor="middle">порт 6333</text>
+  <text class="line" x="525" y="218" text-anchor="middle">Векторный индекс каталога</text>
+  <text class="line" x="525" y="236" text-anchor="middle">cosine, HNSW m 16, ef_construct 100</text>
+  <text class="line" x="525" y="254" text-anchor="middle">Коллекции общие для агентов</text>
+
+  <rect class="box" x="390" y="340" width="270" height="108" rx="8" fill="#e7eef6"/>
+  <text class="title" x="525" y="364" text-anchor="middle">Шлюз Yandex</text>
+  <text class="line" x="525" y="384" text-anchor="middle">порт 8081</text>
+  <text class="line" x="525" y="402" text-anchor="middle">Прячет ключ облака</text>
+  <text class="line" x="525" y="420" text-anchor="middle">Эмбеддинг, текст, вызов инструментов</text>
+  <text class="line" x="525" y="438" text-anchor="middle">Таймаут вызова Yandex — 60 с</text>
+
+  <rect class="box" x="740" y="340" width="260" height="108" rx="8" fill="#eef3f8"/>
+  <text class="title" x="870" y="364" text-anchor="middle">Yandex AI Studio</text>
+  <text class="line" x="870" y="384" text-anchor="middle">Внешний контур</text>
+  <text class="line" x="870" y="402" text-anchor="middle">text-search-doc и text-search-query</text>
+  <text class="line" x="870" y="420" text-anchor="middle">Генерация yandexgpt / latest</text>
+  <text class="line" x="870" y="438" text-anchor="middle">Свой GPU в итерации не используется</text>
+
+  <rect class="box" x="740" y="28" width="260" height="92" rx="8" fill="#ffffff" stroke-dasharray="6 4"/>
+  <text class="title" x="870" y="52" text-anchor="middle">STT и TTS</text>
+  <text class="line" x="870" y="72" text-anchor="middle">Вне этой итерации</text>
+  <text class="line" x="870" y="90" text-anchor="middle">Колл-центр: речь → текст → агент</text>
+  <text class="line" x="870" y="108" text-anchor="middle">→ текст → речь</text>
+
+  <rect class="box" x="390" y="500" width="270" height="78" rx="8" fill="#f7f4ee"/>
+  <text class="title" x="525" y="524" text-anchor="middle">Swagger и ноутбук замера</text>
+  <text class="line" x="525" y="544" text-anchor="middle">Прямой вызов API, порт 8080</text>
+  <text class="line" x="525" y="562" text-anchor="middle">Мимо frontend. Заголовок X-Agent-Id</text>
+
+  <path class="edge" d="M161 106 V156"/>
+  <path class="edge" d="M161 248 V308"/>
+  <path class="edge" d="M161 416 V476"/>
+  <path class="edge" d="M286 324 C340 300, 350 250, 390 220"/>
+  <path class="edge" d="M286 370 H390"/>
+  <path class="edge" d="M660 394 H740"/>
+  <path class="edge" d="M390 520 C330 520, 320 400, 286 400"/>
+  <path class="edge" d="M740 70 H286" stroke-dasharray="6 4"/>
+
+  <text class="hint" x="332" y="268">поиск по каталогу</text>
+  <text class="hint" x="300" y="358">ход и эмбеддинг</text>
+  <text class="hint" x="668" y="384">модель и эмбеддинг</text>
+  <text class="hint" x="188" y="448">чтение и запись</text>
+  <text class="hint" x="470" y="58">вне итерации, на вход агента попадает только текст</text>
+</svg>

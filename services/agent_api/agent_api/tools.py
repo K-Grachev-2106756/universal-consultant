@@ -1,6 +1,7 @@
 """Инструменты агента. Схема одна, обёртки две: OpenAI и нативный Yandex."""
 
 import re
+import traceback
 from collections.abc import Callable
 from typing import Any, Protocol, cast
 
@@ -137,10 +138,13 @@ def make_table_query(
     name: str,
     description: str,
 ) -> StructuredTool:
-    def query_table(sql: str) -> list[dict[str, object]]:
-        if not sql.strip():
-            raise CollectionError("Запрос пустой.")
-        return read(base, table, sql)
+    def query_table(sql: str) -> list[dict[str, object]] | dict[str, str]:
+        try:
+            if not sql.strip():
+                raise CollectionError("Запрос пустой.")
+            return read(base, table, sql)
+        except CollectionError as exc:
+            return _invalid_sql(exc)
 
     return StructuredTool.from_function(
         query_table,
@@ -148,6 +152,13 @@ def make_table_query(
         description=description,
         args_schema=SqlArgs,
     )
+
+
+def _invalid_sql(exc: BaseException) -> dict[str, str]:
+    return {
+        "error": "Запрос неверный.",
+        "trace": "".join(traceback.format_exception(exc)).strip(),
+    }
 
 
 def make_create_request(
@@ -165,7 +176,7 @@ def make_create_request(
         if not isinstance(stored, dict):
             return {"ok": False, "error": "Поля состояния не заданы."}
         request_id = save(cast(dict[str, str | int], stored))
-        return {"ok": True, "request_id": request_id, "values": stored}
+        return {"ok": True, "request_id": request_id, "values": stored, "flag": "request"}
 
     return StructuredTool.from_function(
         create_request,

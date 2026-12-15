@@ -171,7 +171,9 @@ export function SqlPanel({ api = defaultApi }: SqlPanelProps) {
           Разделитель
           <input value={separator} onChange={(event) => setSeparator(event.target.value)} />
         </label>
-        <button type="submit">Создать базу</button>
+        <button type="submit" className="primary">
+          Создать базу
+        </button>
       </form>
 
       <form className="card" aria-label="База" onSubmit={(event) => event.preventDefault()}>
@@ -210,58 +212,61 @@ export function SqlPanel({ api = defaultApi }: SqlPanelProps) {
                       </li>
                     ))}
                   </ul>
-                  {table.columns.map((column) => {
-                    const draft = drafts[key(selected.name, table.name, column.name)] ?? {
-                      type: column.type,
-                      description: column.description,
-                    }
-                    return (
-                      <div key={column.name} className="collection-row">
-                        <label>
-                          {`Тип ${column.name}`}
-                          <select
-                            value={draft.type}
-                            onChange={(event) =>
-                              setDrafts((current) => ({
-                                ...current,
-                                [key(selected.name, table.name, column.name)]: {
-                                  ...draft,
-                                  type: event.target.value,
-                                },
-                              }))
-                            }
+                  <div className="column-list">
+                    {table.columns.map((column) => {
+                      const draft = drafts[key(selected.name, table.name, column.name)] ?? {
+                        type: column.type,
+                        description: column.description,
+                      }
+                      return (
+                        <div key={column.name} className="column-line">
+                          <label>
+                            {`Тип ${column.name}`}
+                            <select
+                              value={draft.type}
+                              onChange={(event) =>
+                                setDrafts((current) => ({
+                                  ...current,
+                                  [key(selected.name, table.name, column.name)]: {
+                                    ...draft,
+                                    type: event.target.value,
+                                  },
+                                }))
+                              }
+                            >
+                              {COLUMN_TYPES.map((item) => (
+                                <option key={item} value={item}>
+                                  {item}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            {`Описание ${column.name}`}
+                            <input
+                              value={draft.description}
+                              onChange={(event) =>
+                                setDrafts((current) => ({
+                                  ...current,
+                                  [key(selected.name, table.name, column.name)]: {
+                                    ...draft,
+                                    description: event.target.value,
+                                  },
+                                }))
+                              }
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            aria-label={`Сохранить ${column.name}`}
+                            onClick={() => void save(selected.name, table.name, column.name)}
                           >
-                            {COLUMN_TYPES.map((item) => (
-                              <option key={item} value={item}>
-                                {item}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          {`Описание ${column.name}`}
-                          <input
-                            value={draft.description}
-                            onChange={(event) =>
-                              setDrafts((current) => ({
-                                ...current,
-                                [key(selected.name, table.name, column.name)]: {
-                                  ...draft,
-                                  description: event.target.value,
-                                },
-                              }))
-                            }
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => void save(selected.name, table.name, column.name)}
-                        >
-                          {`Сохранить ${column.name}`}
-                        </button>
-                      </div>
-                    )
-                  })}
+                            Сохранить
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
               )
             })
@@ -274,7 +279,7 @@ export function SqlPanel({ api = defaultApi }: SqlPanelProps) {
           Запрос
           <textarea value={sqlText} onChange={(event) => setSqlText(event.target.value)} />
         </label>
-        <button type="submit" disabled={!working}>
+        <button type="submit" className="primary" disabled={!working}>
           Выполнить
         </button>
         <ul className="hits" aria-label="Результат запроса">

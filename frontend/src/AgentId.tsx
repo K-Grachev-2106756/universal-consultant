@@ -23,7 +23,7 @@ export function AgentId({ id }: AgentIdProps) {
     <p className="agent-id">
       <span>ID</span>
       <code>{id}</code>
-      <button type="button" onClick={() => void copy()}>
+      <button type="button" className={copied ? "link done" : "link"} onClick={() => void copy()}>
         {copied ? "Скопировано" : "Скопировать"}
       </button>
       {error ? (

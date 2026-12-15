@@ -149,8 +149,9 @@ def test_table_query_envelope_reads_rows_and_skips_a_blank_sql(tmp_path) -> None
     assert "type" not in yandex
     assert calls == []
     assert tool.invoke({"sql": "SELECT price FROM rooms"}) == [{"price": 10}]
-    with pytest.raises(CollectionError, match="пуст"):
-        tool.invoke({"sql": " "})
+    blank = tool.invoke({"sql": " "})
+    assert blank["error"] == "Запрос неверный."
+    assert "Запрос пустой." in blank["trace"]
     assert reads == ["SELECT price FROM rooms"]
     assert calls == []
 

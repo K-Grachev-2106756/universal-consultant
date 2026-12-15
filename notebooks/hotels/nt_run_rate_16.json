@@ -1,0 +1,759 @@
+{
+  "agent_id": "6928b9a4a9cc44719a2903dc8c7ce179",
+  "seed": 42,
+  "rate_per_second": 16,
+  "token_rule": "один токен на два символа",
+  "context_tokens": 2640,
+  "rows": [
+    {
+      "id": 29,
+      "kind": "knowledge",
+      "question": "Сколько человек может разместиться в люксе ПОСОЛЬСКИЙ с видом на Кремль?",
+      "scheduled_second": 0,
+      "started_s": 0.0,
+      "latency_s": 0.893,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2676,
+      "output_tokens": 48
+    },
+    {
+      "id": 4,
+      "kind": "knowledge",
+      "question": "Какая площадь номеров категории ПРЕМЬЕР?",
+      "scheduled_second": 0,
+      "started_s": 0.064,
+      "latency_s": 1.459,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2660,
+      "output_tokens": 144
+    },
+    {
+      "id": 95,
+      "kind": "availability",
+      "question": "Свободен ли Люкс «FOUR SEASONS EXECUTIVE» на 4 ночи с 20 ноября 2026 года?",
+      "scheduled_second": 0,
+      "started_s": 0.126,
+      "latency_s": 1.465,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2677,
+      "output_tokens": 44
+    },
+    {
+      "id": 36,
+      "kind": "knowledge",
+      "question": "Входит ли трансфер на Mercedes-Benz в стоимость бронирования люкса ПРЕЗИДЕНТСКИЙ?",
+      "scheduled_second": 0,
+      "started_s": 0.189,
+      "latency_s": 0.572,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2680,
+      "output_tokens": 0
+    },
+    {
+      "id": 32,
+      "kind": "knowledge",
+      "question": "Какая вместимость у люкса ГРАНД ПРЕМЬЕР?",
+      "scheduled_second": 0,
+      "started_s": 0.251,
+      "latency_s": 0.604,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2660,
+      "output_tokens": 0
+    },
+    {
+      "id": 128,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «Королевский Юг» 19 ноября 2026 года на 3 ночи?",
+      "scheduled_second": 0,
+      "started_s": 0.313,
+      "latency_s": 1.723,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2676,
+      "output_tokens": 103
+    },
+    {
+      "id": 18,
+      "kind": "knowledge",
+      "question": "Какие цветовые гаммы используются в оформлении люксов FOUR SEASONS EXECUTIVE?",
+      "scheduled_second": 0,
+      "started_s": 0.376,
+      "latency_s": 1.045,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2678,
+      "output_tokens": 60
+    },
+    {
+      "id": 126,
+      "kind": "availability",
+      "question": "Можно ли забронировать Люкс «Королевский Юг» с 20 ноября 2026 года по 21 ноября 2026 года?",
+      "scheduled_second": 0,
+      "started_s": 0.439,
+      "latency_s": 0.832,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2685,
+      "output_tokens": 0
+    },
+    {
+      "id": 14,
+      "kind": "knowledge",
+      "question": "Какие цветовые гаммы используются в интерьере номеров FOUR SEASONS?",
+      "scheduled_second": 0,
+      "started_s": 0.501,
+      "latency_s": 0.93,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2674,
+      "output_tokens": 60
+    },
+    {
+      "id": 87,
+      "kind": "availability",
+      "question": "Свободен ли Номер «ГРАНД ПРЕМЬЕР» с видом на Кремль на 2 ночи с 28 ноября 2026 года?",
+      "scheduled_second": 0,
+      "started_s": 0.563,
+      "latency_s": 1.331,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2682,
+      "output_tokens": 54
+    },
+    {
+      "id": 121,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «Королевский Север» 19 ноября 2026 года на 3 ночи?",
+      "scheduled_second": 0,
+      "started_s": 0.626,
+      "latency_s": 1.827,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2677,
+      "output_tokens": 106
+    },
+    {
+      "id": 115,
+      "kind": "availability",
+      "question": "Свободен ли Люкс «ГРАНД ПРЕМЬЕР» на 5 ночей с 18 ноября 2026 года?",
+      "scheduled_second": 0,
+      "started_s": 0.688,
+      "latency_s": 2.055,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2673,
+      "output_tokens": 100
+    },
+    {
+      "id": 70,
+      "kind": "knowledge",
+      "question": "Какой адрес указан для офиса ООО «ФорСи» в Москве?",
+      "scheduled_second": 0,
+      "started_s": 0.751,
+      "latency_s": 0.681,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2665,
+      "output_tokens": 0
+    },
+    {
+      "id": 12,
+      "kind": "knowledge",
+      "question": "Есть ли в ванной комнате номеров ГРАНД ПРЕМЬЕР подогрев пола?",
+      "scheduled_second": 0,
+      "started_s": 0.814,
+      "latency_s": 0.057,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2670,
+      "output_tokens": 0
+    },
+    {
+      "id": 76,
+      "kind": "availability",
+      "question": "Можно ли заехать в Номер «ДЕЛЮКС» 18 ноября 2026 года на 4 ночи?",
+      "scheduled_second": 0,
+      "started_s": 0.875,
+      "latency_s": 1.426,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2672,
+      "output_tokens": 45
+    },
+    {
+      "id": 55,
+      "kind": "knowledge",
+      "question": "Какой минимальный срок проживания требуется для получения специальных условий в The Legend of Moscow?",
+      "scheduled_second": 0,
+      "started_s": 0.938,
+      "latency_s": 0.041,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2690,
+      "output_tokens": 0
+    },
+    {
+      "id": 5,
+      "kind": "knowledge",
+      "question": "Какой вид из окна в номерах ПРЕМЬЕР?",
+      "scheduled_second": 1,
+      "started_s": 1.001,
+      "latency_s": 0.05,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2658,
+      "output_tokens": 0
+    },
+    {
+      "id": 127,
+      "kind": "availability",
+      "question": "Свободен ли Люкс «Королевский Юг» на 1 ночь с 23 ноября 2026 года?",
+      "scheduled_second": 1,
+      "started_s": 1.064,
+      "latency_s": 0.041,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2673,
+      "output_tokens": 0
+    },
+    {
+      "id": 117,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «ПРЕЗИДЕНТСКИЙ» 16 ноября 2026 года на 4 ночи?",
+      "scheduled_second": 1,
+      "started_s": 1.126,
+      "latency_s": 0.047,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2675,
+      "output_tokens": 0
+    },
+    {
+      "id": 28,
+      "kind": "knowledge",
+      "question": "Какой размер у углового люкса ПОСОЛЬСКИЙ с балконом?",
+      "scheduled_second": 1,
+      "started_s": 1.188,
+      "latency_s": 0.682,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2666,
+      "output_tokens": 42
+    },
+    {
+      "id": 30,
+      "kind": "knowledge",
+      "question": "Есть ли в ванной комнате люкса ПОСОЛЬСКИЙ подогрев пола?",
+      "scheduled_second": 1,
+      "started_s": 1.251,
+      "latency_s": 0.071,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2668,
+      "output_tokens": 0
+    },
+    {
+      "id": 65,
+      "kind": "knowledge",
+      "question": "Сколько времени бесплатно ожидает водитель при трансфере из аэропорта для гостей люкса «Королевский Север»?",
+      "scheduled_second": 1,
+      "started_s": 1.313,
+      "latency_s": 0.046,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2694,
+      "output_tokens": 0
+    },
+    {
+      "id": 78,
+      "kind": "availability",
+      "question": "Можно ли забронировать Номер «ПРЕМЬЕР» с 18 ноября 2026 года по 20 ноября 2026 года?",
+      "scheduled_second": 1,
+      "started_s": 1.376,
+      "latency_s": 0.041,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2682,
+      "output_tokens": 0
+    },
+    {
+      "id": 111,
+      "kind": "availability",
+      "question": "Свободен ли Люкс «ПОСОЛЬСКИЙ» на 4 ночи с 16 ноября 2026 года?",
+      "scheduled_second": 1,
+      "started_s": 1.438,
+      "latency_s": 1.203,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2671,
+      "output_tokens": 68
+    },
+    {
+      "id": 72,
+      "kind": "knowledge",
+      "question": "Какой email указан для связи с ООО «ФорСи»?",
+      "scheduled_second": 1,
+      "started_s": 1.501,
+      "latency_s": 0.651,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2662,
+      "output_tokens": 48
+    },
+    {
+      "id": 26,
+      "kind": "knowledge",
+      "question": "Сколько человек может разместиться в номере ПРЕМЬЕР?",
+      "scheduled_second": 1,
+      "started_s": 1.563,
+      "latency_s": 0.549,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2666,
+      "output_tokens": 0
+    },
+    {
+      "id": 92,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «FOUR SEASONS» 22 ноября 2026 года на 1 ночь?",
+      "scheduled_second": 1,
+      "started_s": 1.626,
+      "latency_s": 1.505,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2674,
+      "output_tokens": 70
+    },
+    {
+      "id": 84,
+      "kind": "availability",
+      "question": "Можно ли заехать в Номер «ГРАНД ПРЕМЬЕР» 26 ноября 2026 года на 1 ночь?",
+      "scheduled_second": 1,
+      "started_s": 1.688,
+      "latency_s": 0.973,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2676,
+      "output_tokens": 40
+    },
+    {
+      "id": 90,
+      "kind": "availability",
+      "question": "Можно ли забронировать Люкс «FOUR SEASONS» с 21 ноября 2026 года по 26 ноября 2026 года?",
+      "scheduled_second": 1,
+      "started_s": 1.75,
+      "latency_s": 0.046,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2684,
+      "output_tokens": 0
+    },
+    {
+      "id": 116,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «ГРАНД ПРЕМЬЕР» 23 ноября 2026 года на 1 ночь?",
+      "scheduled_second": 1,
+      "started_s": 1.813,
+      "latency_s": 0.041,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2675,
+      "output_tokens": 0
+    },
+    {
+      "id": 54,
+      "kind": "knowledge",
+      "question": "Можно ли использовать предложение с бесплатной ночью вместе с другими специальными тарифами?",
+      "scheduled_second": 1,
+      "started_s": 1.875,
+      "latency_s": 0.572,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2686,
+      "output_tokens": 0
+    },
+    {
+      "id": 123,
+      "kind": "availability",
+      "question": "Свободен ли Люкс «Королевский Север» на 5 ночей с 25 ноября 2026 года?",
+      "scheduled_second": 1,
+      "started_s": 1.938,
+      "latency_s": 1.508,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2675,
+      "output_tokens": 52
+    },
+    {
+      "id": 58,
+      "kind": "knowledge",
+      "question": "Какая скидка положена на дополнительный номер при семейном визите?",
+      "scheduled_second": 2,
+      "started_s": 2.001,
+      "latency_s": 0.51,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2673,
+      "output_tokens": 0
+    },
+    {
+      "id": 114,
+      "kind": "availability",
+      "question": "Можно ли забронировать Люкс «ГРАНД ПРЕМЬЕР» с 27 ноября 2026 года по 29 ноября 2026 года?",
+      "scheduled_second": 2,
+      "started_s": 2.064,
+      "latency_s": 0.042,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2684,
+      "output_tokens": 0
+    },
+    {
+      "id": 125,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «Королевский Юг» 28 ноября 2026 года на 1 ночь?",
+      "scheduled_second": 2,
+      "started_s": 2.127,
+      "latency_s": 0.799,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2676,
+      "output_tokens": 0
+    },
+    {
+      "id": 1,
+      "kind": "knowledge",
+      "question": "Какая площадь у номера категории ДЕЛЮКС?",
+      "scheduled_second": 2,
+      "started_s": 2.19,
+      "latency_s": 0.483,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2660,
+      "output_tokens": 0
+    },
+    {
+      "id": 21,
+      "kind": "knowledge",
+      "question": "Сколько человек можно разместить в номере FOUR SEASONS EXECUTIVE?",
+      "scheduled_second": 2,
+      "started_s": 2.251,
+      "latency_s": 0.73,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2672,
+      "output_tokens": 43
+    },
+    {
+      "id": 100,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «FOUR SEASONS EXECUTIVE» с видом на Кремль 23 ноября 2026 года на 2 ночи?",
+      "scheduled_second": 2,
+      "started_s": 2.314,
+      "latency_s": 1.659,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2688,
+      "output_tokens": 76
+    },
+    {
+      "id": 113,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «ГРАНД ПРЕМЬЕР» 23 ноября 2026 года на 3 ночи?",
+      "scheduled_second": 2,
+      "started_s": 2.376,
+      "latency_s": 0.05,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2675,
+      "output_tokens": 0
+    },
+    {
+      "id": 44,
+      "kind": "knowledge",
+      "question": "Какая минимальная продолжительность пребывания установлена для тарифа со скидкой 15% в Москве?",
+      "scheduled_second": 2,
+      "started_s": 2.438,
+      "latency_s": 0.514,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2687,
+      "output_tokens": 0
+    },
+    {
+      "id": 94,
+      "kind": "availability",
+      "question": "Можно ли забронировать Люкс «FOUR SEASONS EXECUTIVE» с 19 ноября 2026 года по 20 ноября 2026 года?",
+      "scheduled_second": 2,
+      "started_s": 2.501,
+      "latency_s": 1.602,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2689,
+      "output_tokens": 90
+    },
+    {
+      "id": 20,
+      "kind": "knowledge",
+      "question": "На что открывается вид из номеров FOUR SEASONS EXECUTIVE?",
+      "scheduled_second": 2,
+      "started_s": 2.564,
+      "latency_s": 1.204,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2668,
+      "output_tokens": 137
+    },
+    {
+      "id": 109,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «ПОСОЛЬСКИЙ» 26 ноября 2026 года на 3 ночи?",
+      "scheduled_second": 2,
+      "started_s": 2.625,
+      "latency_s": 1.455,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2674,
+      "output_tokens": 61
+    },
+    {
+      "id": 89,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «FOUR SEASONS» 27 ноября 2026 года на 1 ночь?",
+      "scheduled_second": 2,
+      "started_s": 2.688,
+      "latency_s": 1.09,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2674,
+      "output_tokens": 38
+    },
+    {
+      "id": 120,
+      "kind": "availability",
+      "question": "Можно ли заехать в Люкс «ПРЕЗИДЕНТСКИЙ» 23 ноября 2026 года на 3 ночи?",
+      "scheduled_second": 2,
+      "started_s": 2.75,
+      "latency_s": 1.559,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2675,
+      "output_tokens": 72
+    },
+    {
+      "id": 110,
+      "kind": "availability",
+      "question": "Можно ли забронировать Люкс «ПОСОЛЬСКИЙ» с 29 ноября 2026 года по 30 ноября 2026 года?",
+      "scheduled_second": 2,
+      "started_s": 2.814,
+      "latency_s": 1.198,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "query_table_availability"
+      ],
+      "input_tokens": 2683,
+      "output_tokens": 62
+    },
+    {
+      "id": 49,
+      "kind": "knowledge",
+      "question": "Сколько ночей нужно забронировать в Four Seasons Hotel Moscow, чтобы получить третью бесплатно?",
+      "scheduled_second": 2,
+      "started_s": 2.876,
+      "latency_s": 1.473,
+      "status": 200,
+      "ok": true,
+      "error": "",
+      "calls": [
+        "search_knowledge_3e56e034"
+      ],
+      "input_tokens": 2688,
+      "output_tokens": 313
+    },
+    {
+      "id": 13,
+      "kind": "knowledge",
+      "question": "Какая площадь номеров в FOUR SEASONS?",
+      "scheduled_second": 2,
+      "started_s": 2.938,
+      "latency_s": 0.039,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2658,
+      "output_tokens": 0
+    },
+    {
+      "id": 46,
+      "kind": "knowledge",
+      "question": "Сколько составляет депозит на рестораны и спа при бронировании люкса в Four Seasons Hotel Moscow?",
+      "scheduled_second": 3,
+      "started_s": 3.001,
+      "latency_s": 0.052,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2688,
+      "output_tokens": 0
+    },
+    {
+      "id": 45,
+      "kind": "knowledge",
+      "question": "Можно ли использовать скидку 15% на проживание в Москве для группового бронирования?",
+      "scheduled_second": 3,
+      "started_s": 3.063,
+      "latency_s": 0.04,
+      "status": 400,
+      "ok": false,
+      "error": "Yandex AI Studio вернул ошибку 429.",
+      "calls": [],
+      "input_tokens": 2682,
+      "output_tokens": 0
+    }
+  ]
+}
