@@ -1,0 +1,81 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  yandex-gateway:
+    build: ./services/yandex_gateway
+    environment:
+      YC_FOLDER_ID: ${YC_FOLDER_ID:-}
+      YC_API_KEY: ${YC_API_KEY:-}
+      YC_IAM_TOKEN: ${YC_IAM_TOKEN:-}
+      YANDEX_COMPLETION_MODEL: ${YANDEX_COMPLETION_MODEL:-yandexgpt}
+      YANDEX_COMPLETION_VERSION: ${YANDEX_COMPLETION_VERSION:-latest}
+      YANDEX_EMBEDDING_DIM: ${YANDEX_EMBEDDING_DIM:-}
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  agent-api:
+    build: ./services/agent_api
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      GATEWAY_URL: http://yandex-gateway:8080
+      AGENT_SETTINGS_PATH: /var/lib/agent-api/settings.json
+      MAX_UPLOAD_BYTES: "20971520"
+    volumes:
+      - agent_settings:/var/lib/agent-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      yandex-gateway:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      agent-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  qdrant_data:
+  agent_settings:
